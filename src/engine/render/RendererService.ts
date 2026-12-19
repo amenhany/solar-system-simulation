@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import type { ResizeListener, Viewport } from './Viewport';
 import { inject, injectable } from 'inversify';
-import { TYPES } from '../core/Symbols';
+import { TYPES } from '@engine/di/Symbols';
 
 @injectable()
-export class Renderer implements ResizeListener {
+export class RendererService implements ResizeListener {
     public readonly instance: THREE.WebGLRenderer;
 
     constructor(

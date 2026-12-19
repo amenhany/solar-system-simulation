@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import type { CameraRig } from '../rendering/CameraRig';
+import type { CameraRig } from '@engine/render/CameraRig';
 import { inject, injectable } from 'inversify';
-import { TYPES } from '../core/Symbols';
-import type { Renderer } from '../rendering/Renderer';
+import { TYPES } from '@engine/di/Symbols';
+import type { RendererService } from '@/engine/render/RendererService';
 
 export abstract class BaseScene {
     public readonly scene = new THREE.Scene();
@@ -17,7 +17,9 @@ export class SceneManager {
     private activeCameraRig: CameraRig | null = null;
     private readonly timer = new THREE.Timer();
 
-    constructor(@inject(TYPES.Renderer) private readonly renderer: Renderer) {
+    constructor(
+        @inject(TYPES.RendererService) private readonly renderer: RendererService,
+    ) {
         this.timer.connect(document);
     }
 

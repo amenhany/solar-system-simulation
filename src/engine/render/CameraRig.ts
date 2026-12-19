@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/Addons.js';
 import type { ResizeListener, Viewport } from './Viewport';
 import { inject, injectable } from 'inversify';
-import { TYPES } from '../core/Symbols';
+import { TYPES } from '@engine/di/Symbols';
 
 export interface CameraRig extends ResizeListener {
     readonly camera: THREE.Camera;

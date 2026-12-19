@@ -1,10 +1,10 @@
 import 'reflect-metadata';
 import './styles/main.css';
-import { createAppContainer } from './core/Container';
-import type { SceneManager } from './scenes/SceneManager';
-import { TYPES } from './core/Symbols';
-import type { SolarSystemScene } from './scenes/SolarSystem.scene';
-import { OrbitCameraRig } from './rendering/CameraRig';
+import { createAppContainer } from '@engine/di/Container';
+import type { SceneManager } from '@engine/scene/SceneManager';
+import { TYPES } from '@engine/di/Symbols';
+import type { SolarSystemScene } from '@game/scenes/SolarSystem.scene';
+import { OrbitCameraRig } from '@engine/render/CameraRig';
 
 function main() {
     const appRoot = document.getElementById('app')!;

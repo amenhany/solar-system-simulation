@@ -1,5 +1,5 @@
 import { inject, injectable } from 'inversify';
-import { TYPES } from '../core/Symbols';
+import { TYPES } from '@engine/di/Symbols';
 
 export interface ResizeListener {
     resize(width: number, height: number): void;

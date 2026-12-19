@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { injectable } from 'inversify';
-import { BaseScene } from './SceneManager';
+import { BaseScene } from '@engine/scene/SceneManager';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
