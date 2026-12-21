@@ -3,6 +3,10 @@ export const TYPES = {
     Viewport: Symbol.for('Viewport'),
     RendererService: Symbol.for('RendererService'),
     SceneManager: Symbol.for('SceneManager'),
+    Scheduler: Symbol.for('Scheduler'),
+    GameLoop: Symbol.for('GameLoop'),
+    System: Symbol.for('System'),
+    PhysicsConfig: Symbol.for('PhysicsConfig'),
 
     OrbitCameraRig: Symbol.for('OrbitCameraRig'),
     SolarSystemScene: Symbol.for('SolarSystemScene'),

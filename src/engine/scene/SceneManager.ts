@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 import type { CameraRig } from '@engine/render/CameraRig';
-import { inject, injectable } from 'inversify';
-import { TYPES } from '@engine/di/Symbols';
-import type { RendererService } from '@/engine/render/RendererService';
+import { injectable } from 'inversify';
 
 export abstract class BaseScene {
     public readonly scene = new THREE.Scene();
@@ -15,17 +13,13 @@ export abstract class BaseScene {
 export class SceneManager {
     private activeScene: BaseScene | null = null;
     private activeCameraRig: CameraRig | null = null;
-    private readonly timer = new THREE.Timer();
 
-    constructor(
-        @inject(TYPES.RendererService) private readonly renderer: RendererService,
-    ) {
-        this.timer.connect(document);
+    public get scene(): THREE.Scene | null {
+        return this.activeScene ? this.activeScene.scene : null;
     }
 
-    public get camera(): THREE.Camera {
-        if (!this.activeCameraRig) throw new Error('No active camera rig.');
-        return this.activeCameraRig.camera;
+    public get cameraRig(): CameraRig | null {
+        return this.activeCameraRig;
     }
 
     public async setScene(scene: BaseScene) {
@@ -39,15 +33,5 @@ export class SceneManager {
     public setCameraRig(cameraRig: CameraRig) {
         this.activeCameraRig?.dispose();
         this.activeCameraRig = cameraRig;
-    }
-
-    public start(): void {
-        this.renderer.setAnimationLoop((timestamp) => {
-            if (!this.activeScene || !this.activeCameraRig) return;
-
-            this.timer.update(timestamp);
-            this.activeCameraRig.update(this.timer.getDelta());
-            this.renderer.render(this.activeScene.scene, this.activeCameraRig.camera);
-        });
     }
 }
