@@ -1,12 +1,17 @@
 import * as THREE from 'three';
 import type { CameraRig } from '@engine/render/CameraRig';
 import { injectable } from 'inversify';
+import { World } from '../world/World';
 
 export abstract class BaseScene {
     public readonly scene = new THREE.Scene();
+    protected readonly world = new World();
 
     public abstract init(): Promise<void> | void;
-    public abstract dispose(): void;
+    public dispose(): void {
+        this.world.clear();
+        this.scene.clear();
+    }
 }
 
 @injectable()

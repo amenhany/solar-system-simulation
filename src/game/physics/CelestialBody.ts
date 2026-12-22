@@ -1,11 +1,8 @@
-import type { Rigidbody } from '@/engine/physics/Rigidbody';
-import { Vector3 } from 'three';
+import { Rigidbody } from '@/engine/physics/Rigidbody';
+import { Quaternion, Vector3 } from 'three';
 import { Universe } from './Universe';
 
-export class CelestialBody implements Rigidbody {
-    position: Vector3;
-    velocity: Vector3;
-    mass: number;
+export class CelestialBody extends Rigidbody {
     radius: number;
     surfaceGravity: number;
 
@@ -14,12 +11,16 @@ export class CelestialBody implements Rigidbody {
         surfaceGravity: number,
         initialPosition: Vector3,
         initialVelocity: Vector3,
+        initialOrientation: Quaternion,
     ) {
-        this.position = initialPosition.clone();
-        this.velocity = initialVelocity.clone();
+        super(
+            (surfaceGravity * radius * radius) / Universe.G,
+            initialPosition,
+            initialVelocity,
+            initialOrientation,
+        );
 
         this.radius = radius;
         this.surfaceGravity = surfaceGravity;
-        this.mass = (surfaceGravity * radius * radius) / Universe.G;
     }
 }

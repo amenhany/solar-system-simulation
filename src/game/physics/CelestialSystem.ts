@@ -1,26 +1,41 @@
 import { Phase, type FrameContext, type System } from '@/engine/loop/System';
-import type { Rigidbody } from '@/engine/physics/Rigidbody';
+import { Rigidbody } from '@/engine/physics/Rigidbody';
 import { injectable } from 'inversify';
 import { Universe } from './Universe';
 import { Vector3 } from 'three';
+import type { Entity } from '@engine/world/Entity';
 
 @injectable()
 export class CelestialSystem implements System {
     public readonly phase = Phase.Fixed;
-    private readonly sources: Rigidbody[] = [];
-    private readonly _bodies: Rigidbody[] = [];
+    private readonly sources = new Set<Rigidbody>();
+    private readonly _bodies = new Set<Rigidbody>();
 
-    public get bodies(): readonly Rigidbody[] {
-        return this._bodies;
+    addBody(entity: Entity, body?: Rigidbody): void {
+        if (!body) {
+            body = entity.get(Rigidbody);
+            if (!body)
+                throw new Error(`Entity "${entity.name}" does not have a Rigidbody.`);
+        }
+
+        this._bodies.add(body);
+        entity.onDestroy(() => this._bodies.delete(body));
     }
 
-    addBody(body: Rigidbody): void {
-        this._bodies.push(body);
-    }
+    addSource(entity: Entity, body?: Rigidbody): void {
+        if (!body) {
+            body = entity.get(Rigidbody);
+            if (!body)
+                throw new Error(`Entity "${entity.name}" does not have a Rigidbody.`);
+        }
 
-    addSource(source: Rigidbody): void {
-        this.sources.push(source);
-        this._bodies.push(source);
+        this._bodies.add(body);
+        this.sources.add(body);
+
+        entity.onDestroy(() => {
+            this._bodies.delete(body);
+            this.sources.delete(body);
+        });
     }
 
     update(ctx: FrameContext): void {
@@ -34,7 +49,7 @@ export class CelestialSystem implements System {
 }
 
 function accelerationAt(
-    bodies: readonly Rigidbody[],
+    bodies: ReadonlySet<Rigidbody>,
     point: Vector3,
     ignore?: Rigidbody,
 ): Vector3 {
