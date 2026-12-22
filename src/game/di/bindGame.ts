@@ -1,0 +1,23 @@
+import type { Container } from 'inversify';
+import { CelestialSystem } from '../physics/CelestialSystem';
+import { TYPES as ENGINE_TYPES } from '@/engine/di/Symbols';
+import type { System } from '@/engine/loop/System';
+import type { PhysicsConfig } from '@/engine/physics/PhysicsConfig';
+import { Universe } from '../physics/Universe';
+import { SolarSystemScene } from '../scenes/SolarSystem.scene';
+import { TYPES } from './Symbols';
+
+export function bindGame(container: Container) {
+    container.bind<CelestialSystem>(CelestialSystem).toSelf().inSingletonScope();
+    container.bind<System>(ENGINE_TYPES.System).toService(CelestialSystem);
+
+    container.bind<PhysicsConfig>(ENGINE_TYPES.PhysicsConfig).toConstantValue({
+        fixedTimeStep: Universe.fixedTimeStep,
+        interpolation: Universe.interpolation,
+    });
+
+    container
+        .bind<SolarSystemScene>(TYPES.SolarSystemScene)
+        .to(SolarSystemScene)
+        .inTransientScope();
+}

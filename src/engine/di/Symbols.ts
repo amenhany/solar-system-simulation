@@ -9,5 +9,4 @@ export const TYPES = {
     PhysicsConfig: Symbol.for('PhysicsConfig'),
 
     OrbitCameraRig: Symbol.for('OrbitCameraRig'),
-    SolarSystemScene: Symbol.for('SolarSystemScene'),
 } as const;
