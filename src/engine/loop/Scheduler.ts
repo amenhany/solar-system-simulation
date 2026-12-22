@@ -6,9 +6,9 @@ import { TYPES } from '../di/Symbols';
 export class Scheduler {
     constructor(@multiInject(TYPES.System) private readonly systems: System[]) {}
 
-    public register(system: System): void {
-        this.systems.push(system);
-    }
+    // public register(system: System): void {
+    //     this.systems.push(system);
+    // }
 
     public run(phase: Phase, ctx: FrameContext): void {
         for (const s of this.systems) {

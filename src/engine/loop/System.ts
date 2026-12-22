@@ -1,8 +1,7 @@
 export enum Phase {
     Input,
     Fixed,
-    Camera,
-    Render,
+    PreRender,
 }
 export interface FrameContext {
     dt: number;

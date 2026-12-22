@@ -9,7 +9,7 @@ interface View {
 
 @injectable()
 export class ViewSyncSystem implements System {
-    readonly phase = Phase.Render;
+    readonly phase = Phase.PreRender;
     private views: { target: View; object: THREE.Object3D; prev: View }[] = [];
 
     attach(target: View, object: THREE.Object3D) {

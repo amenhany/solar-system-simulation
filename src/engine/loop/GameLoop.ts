@@ -25,12 +25,16 @@ export class GameLoop {
         const dt = this.config.fixedTimeStep;
         let acc = 0;
 
+        this.timer.reset();
+
         this.renderer.setAnimationLoop((timestamp) => {
-            if (!this.sceneMgr.scene || !this.sceneMgr.cameraRig) return;
             this.timer.update(timestamp);
+            if (!this.sceneMgr.scene || !this.sceneMgr.cameraRig) return;
 
             const delta = this.timer.getDelta();
             acc += Math.min(delta, 0.25); // clamp to stop physics steps accumulating and slowing frames
+
+            this.scheduler.run(Phase.Input, { dt: delta, alpha: 0 });
 
             while (acc >= dt) {
                 this.scheduler.run(Phase.Fixed, { dt, alpha: 0 });
@@ -38,9 +42,8 @@ export class GameLoop {
             }
             const alpha = this.config.interpolation ? acc / dt : 1;
 
+            this.scheduler.run(Phase.PreRender, { dt: delta, alpha });
             this.sceneMgr.cameraRig.update(delta);
-
-            this.scheduler.run(Phase.Render, { dt: delta, alpha });
             this.renderer.render(this.sceneMgr.scene, this.sceneMgr.cameraRig.camera);
         });
     }
