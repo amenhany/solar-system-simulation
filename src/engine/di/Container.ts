@@ -8,6 +8,7 @@ import { GameLoop } from '../loop/GameLoop';
 import type { System } from '../loop/System';
 import { ViewSyncSystem } from '../render/ViewSyncSystem';
 import { Scheduler } from '../loop/Scheduler';
+import { Keyboard } from '@engine/input/Keyboard';
 
 export function createAppContainer(rootElement: HTMLElement): Container {
     const container = new Container();
@@ -23,6 +24,7 @@ export function createAppContainer(rootElement: HTMLElement): Container {
     container.bind<GameLoop>(TYPES.GameLoop).to(GameLoop).inSingletonScope();
     container.bind<ViewSyncSystem>(ViewSyncSystem).toSelf().inSingletonScope();
     container.bind<System>(TYPES.System).toService(ViewSyncSystem); // to map to one instance
+    container.bind<Keyboard>(Keyboard).toSelf().inSingletonScope();
 
     container.bind<CameraRig>(TYPES.OrbitCameraRig).to(OrbitCameraRig).inTransientScope();
 

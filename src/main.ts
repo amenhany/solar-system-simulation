@@ -8,6 +8,7 @@ import { OrbitCameraRig } from '@engine/render/CameraRig';
 import type { GameLoop } from '@engine/loop/GameLoop';
 import { TYPES } from '@game/di/Symbols';
 import { bindGame } from './game/di/bindGame';
+import { Keyboard } from '@engine/input/Keyboard';
 
 function main() {
     const appRoot = document.getElementById('app')!;
@@ -18,6 +19,9 @@ function main() {
     const gameLoop = container.get<GameLoop>(ENGINE_TYPES.GameLoop);
     const cameraRig = container.get<OrbitCameraRig>(ENGINE_TYPES.OrbitCameraRig);
     const gameplayScene = container.get<SolarSystemScene>(TYPES.SolarSystemScene);
+    const keyboard = container.get<Keyboard>(Keyboard);
+
+    keyboard.attach();
 
     cameraRig.camera.position.setZ(12);
 
