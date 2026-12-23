@@ -9,6 +9,7 @@ import type { System } from '../loop/System';
 import { ViewSyncSystem } from '../render/ViewSyncSystem';
 import { Scheduler } from '../loop/Scheduler';
 import { Keyboard } from '@engine/input/Keyboard';
+import { AssetStore } from '../assets/AssetStore';
 
 export function createAppContainer(rootElement: HTMLElement): Container {
     const container = new Container();
@@ -27,6 +28,7 @@ export function createAppContainer(rootElement: HTMLElement): Container {
     container.bind<Keyboard>(Keyboard).toSelf().inSingletonScope();
 
     container.bind<CameraRig>(TYPES.OrbitCameraRig).to(OrbitCameraRig).inTransientScope();
+    container.bind<AssetStore>(AssetStore).toSelf().inTransientScope();
 
     return container;
 }

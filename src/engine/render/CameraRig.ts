@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/Addons.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { ResizeListener, Viewport } from './Viewport';
 import { inject, injectable } from 'inversify';
 import { TYPES } from '@engine/di/Symbols';
