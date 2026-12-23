@@ -1,16 +1,35 @@
 import * as THREE from 'three';
 import type { CameraRig } from '@engine/render/CameraRig';
 import { injectable } from 'inversify';
-import { World } from '../world/World';
+import { World, type EntityListener } from '../world/World';
+import type { Entity } from '../world/Entity';
+import { disposeObject } from '../render/disposeObject';
 
-export abstract class BaseScene {
+export abstract class BaseScene implements EntityListener {
     public readonly scene = new THREE.Scene();
     protected readonly world = new World();
+
+    constructor(...listeners: EntityListener[]) {
+        this.world.subscribe(this);
+        for (const listener of listeners) {
+            this.world.subscribe(listener);
+        }
+    }
 
     public abstract init(): Promise<void> | void;
     public dispose(): void {
         this.world.clear();
         this.scene.clear();
+    }
+
+    public onSpawn(entity: Entity): void {
+        const mesh = entity.get(THREE.Object3D);
+        if (!mesh) return;
+        this.scene.add(mesh);
+        entity.onDestroy(() => {
+            this.scene.remove(mesh);
+            disposeObject(mesh);
+        });
     }
 }
 

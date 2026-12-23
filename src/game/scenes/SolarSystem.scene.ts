@@ -22,30 +22,30 @@ type SunArgs = PlanetArgs & {
 @injectable()
 export class SolarSystemScene extends BaseScene {
     constructor(
-        @inject(CelestialSystem) private readonly celestial: CelestialSystem,
-        @inject(ViewSyncSystem) private readonly views: ViewSyncSystem,
+        @inject(CelestialSystem) celestial: CelestialSystem,
+        @inject(ViewSyncSystem) views: ViewSyncSystem,
     ) {
-        super();
+        super(celestial, views);
     }
 
     public init(): Promise<void> | void {
-        this.createPlanet({
+        this.createSun({
             name: 'sun',
             color: 0xffcc33,
             radius: 1,
             surfaceGravity: 20,
             position: new THREE.Vector3(0, 0, 0),
             velocity: new THREE.Vector3(),
+            intensity: 3,
         });
 
-        this.createSun({
+        this.createPlanet({
             name: 'planet',
             color: 0x4488ff,
             radius: 0.25,
             surfaceGravity: 0.1,
             position: new THREE.Vector3(5, 0, 0),
             velocity: new THREE.Vector3(0, 2, 0),
-            intensity: 3,
         });
 
         this.scene.add(new THREE.AmbientLight(0xffffff, 0.2));
@@ -65,22 +65,7 @@ export class SolarSystemScene extends BaseScene {
             new THREE.MeshStandardMaterial({ color: args.color }),
         );
 
-        const entity = this.world.spawn(args.name);
-        entity.add(body);
-        entity.add(mesh);
-
-        this.celestial.addSource(entity);
-        this.views.attach(entity);
-
-        this.scene.add(mesh);
-
-        entity.onDestroy(() => {
-            this.scene.remove(mesh);
-            mesh.material.dispose();
-            mesh.geometry.dispose();
-        });
-
-        return entity;
+        return this.world.spawn(args.name, body, mesh);
     }
 
     private createSun(args: SunArgs): Entity {

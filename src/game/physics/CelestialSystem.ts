@@ -4,31 +4,21 @@ import { injectable } from 'inversify';
 import { Universe } from './Universe';
 import { Vector3 } from 'three';
 import type { Entity } from '@engine/world/Entity';
+import type { EntityListener } from '@/engine/world/World';
+import { CelestialBody } from './CelestialBody';
 
 @injectable()
-export class CelestialSystem implements System {
+export class CelestialSystem implements System, EntityListener {
     public readonly phase = Phase.Fixed;
     private readonly sources = new Set<Rigidbody>();
     private readonly _bodies = new Set<Rigidbody>();
 
-    addBody(entity: Entity, body?: Rigidbody): void {
-        if (!body) {
-            body = entity.get(Rigidbody);
-            if (!body)
-                throw new Error(`Entity "${entity.name}" does not have a Rigidbody.`);
-        }
-
+    addBody(entity: Entity, body: Rigidbody): void {
         this._bodies.add(body);
         entity.onDestroy(() => this._bodies.delete(body));
     }
 
-    addSource(entity: Entity, body?: Rigidbody): void {
-        if (!body) {
-            body = entity.get(Rigidbody);
-            if (!body)
-                throw new Error(`Entity "${entity.name}" does not have a Rigidbody.`);
-        }
-
+    addSource(entity: Entity, body: Rigidbody): void {
         this._bodies.add(body);
         this.sources.add(body);
 
@@ -36,6 +26,13 @@ export class CelestialSystem implements System {
             this._bodies.delete(body);
             this.sources.delete(body);
         });
+    }
+
+    onSpawn(entity: Entity): void {
+        const body = entity.get(Rigidbody);
+        if (!body) return;
+        if (body instanceof CelestialBody) this.addSource(entity, body);
+        else this.addBody(entity, body);
     }
 
     update(ctx: FrameContext): void {
