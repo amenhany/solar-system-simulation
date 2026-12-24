@@ -10,6 +10,7 @@ import { PlayerState } from './Player.state';
 
 type PlayerOptions = {
     position: THREE.Vector3;
+    velocity?: THREE.Vector3;
     scale: number;
     halo?: boolean;
 };
@@ -54,7 +55,7 @@ export async function createPlayer(
     const rigidbody = new Rigidbody(
         60,
         options.position,
-        new THREE.Vector3(),
+        options.velocity ?? new THREE.Vector3(),
         new THREE.Quaternion(),
     );
     const playerState = new PlayerState();

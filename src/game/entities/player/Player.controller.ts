@@ -88,7 +88,10 @@ export class PlayerController implements System, EntityListener {
             );
         }
 
-        targetDirection.multiplyScalar(this.player.state.speed);
+        const speed = this.input.isHeld('sprint')
+            ? this.player.state.sprintSpeed
+            : this.player.state.speed;
+        targetDirection.multiplyScalar(speed);
 
         // the new fly vector is lerped towards the player's target direction and speed
         const before = this.player.state.flyVector.clone();

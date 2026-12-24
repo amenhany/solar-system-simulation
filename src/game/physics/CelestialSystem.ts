@@ -62,6 +62,8 @@ function accelerationAt(
         const dz = b.position.z - point.z;
 
         const sq = dx * dx + dy * dy + dz * dz;
+        if ((b as CelestialBody).radius * (b as CelestialBody).radius > sq) continue;
+
         const inv = 1 / (sq * Math.sqrt(sq));
         const f = Universe.G * b.mass * inv;
 

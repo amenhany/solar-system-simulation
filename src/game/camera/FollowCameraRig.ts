@@ -30,7 +30,7 @@ export class FollowCameraRig implements CameraRig, EntityListener {
         @inject(TYPES.ContainerElement) container: HTMLElement,
         @inject(TYPES.Viewport) viewport: Viewport,
     ) {
-        this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+        this.camera = new THREE.PerspectiveCamera(60, 1, 1, 60000);
         this.cleanupMethods.push(viewport.subscribe(this));
 
         const onMouseMove = (e: MouseEvent) => {
