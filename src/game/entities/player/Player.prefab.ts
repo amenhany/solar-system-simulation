@@ -4,7 +4,9 @@ import type { AssetStore } from '@engine/assets/AssetStore';
 import type { World } from '@engine/world/World';
 import playerUrl from '@game/assets/models/player.glb?url';
 import * as THREE from 'three';
-import { playerAnimations, PlayerState } from './Player.animations';
+import { playerAnimations } from './Player.animations';
+import { Rigidbody } from '@/engine/physics/Rigidbody';
+import { PlayerState } from './Player.state';
 
 type PlayerOptions = {
     position: THREE.Vector3;
@@ -49,6 +51,12 @@ export async function createPlayer(
     root.position.copy(options.position);
     root.scale.set(options.scale, options.scale, options.scale);
 
+    const rigidbody = new Rigidbody(
+        60,
+        options.position,
+        new THREE.Vector3(),
+        new THREE.Quaternion(),
+    );
     const playerState = new PlayerState();
     const animator = new Animator(
         playerAnimations,
@@ -57,5 +65,5 @@ export async function createPlayer(
         playerModel.animations,
     );
 
-    return world.spawn('player', root, playerState, animator);
+    return world.spawn('player', root, playerState, rigidbody, animator);
 }

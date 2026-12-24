@@ -9,8 +9,11 @@ import { TYPES } from './Symbols';
 import { InputActions } from '@/engine/input/InputActions';
 import { inputActions, type Action } from '../input/actions';
 import { Keyboard } from '@/engine/input/Keyboard';
+import { PlayerController } from '../entities/player/Player.controller';
 
 export function bindGame(container: Container) {
+    container.bind<PlayerController>(PlayerController).toSelf().inSingletonScope();
+    container.bind<System>(ENGINE_TYPES.System).toService(PlayerController);
     container.bind<CelestialSystem>(CelestialSystem).toSelf().inSingletonScope();
     container.bind<System>(ENGINE_TYPES.System).toService(CelestialSystem);
     container

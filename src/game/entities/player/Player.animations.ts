@@ -1,8 +1,5 @@
 import type { AnimationGraph } from '@/engine/animation/AnimationGraph';
-
-export class PlayerState {
-    public flying = false;
-}
+import type { PlayerState } from './Player.state';
 
 type ClipNames = 'idle' | 'start' | 'loop';
 

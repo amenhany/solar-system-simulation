@@ -8,6 +8,7 @@ import type { Entity } from '@engine/world/Entity';
 import { AssetStore } from '@/engine/assets/AssetStore';
 import { createPlayer } from '../entities/player/Player.prefab';
 import { AnimationSystem } from '@/engine/animation/AnimationSystem';
+import { PlayerController } from '../entities/player/Player.controller';
 
 type PlanetArgs = {
     name: string;
@@ -28,9 +29,10 @@ export class SolarSystemScene extends BaseScene {
         @inject(CelestialSystem) celestial: CelestialSystem,
         @inject(ViewSyncSystem) views: ViewSyncSystem,
         @inject(AssetStore) private readonly assets: AssetStore,
+        @inject(PlayerController) controller: PlayerController,
         @inject(AnimationSystem) animation: AnimationSystem,
     ) {
-        super(celestial, views, animation);
+        super(celestial, views, controller, animation);
     }
 
     public async init(): Promise<void> {
