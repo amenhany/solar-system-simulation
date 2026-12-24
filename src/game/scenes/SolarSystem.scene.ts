@@ -8,8 +8,9 @@ import { createPlayer } from '../entities/player/Player.prefab';
 import { AnimationSystem } from '@/engine/animation/AnimationSystem';
 import { PlayerController } from '../entities/player/Player.controller';
 import { FollowCameraRig } from '../camera/FollowCameraRig';
-import { createPlanet } from '../entities/planet/Planet.prefab';
 import { createSun } from '../entities/sun/Sun.prefab';
+import { createEarth } from '../entities/planet/Earth.prefab';
+import { createMoon } from '../entities/planet/Moon.prefab';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -38,21 +39,20 @@ export class SolarSystemScene extends BaseScene {
             surfaceGravity: 50,
             position: new THREE.Vector3(0, 0, 0),
             velocity: new THREE.Vector3(),
-            intensity: 10,
+            light: {
+                intensity: 3,
+                color: 0xfff4e5,
+            },
         });
 
-        createPlanet(this.world, {
-            name: 'planet',
-            color: 0x4488ff,
+        await createEarth(this.assets, this.world, {
             radius: 200,
             surfaceGravity: 8,
             position: new THREE.Vector3(-24494, 0, 0),
             velocity: new THREE.Vector3(0, 70.23, 0),
         });
 
-        createPlanet(this.world, {
-            name: 'moon',
-            color: 0xaaaaaa,
+        await createMoon(this.assets, this.world, {
             radius: 50,
             surfaceGravity: 3,
             position: new THREE.Vector3(-23549, 0, 0),

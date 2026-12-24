@@ -2,21 +2,21 @@ import type { Entity } from '@/engine/world/Entity';
 import type { World } from '@/engine/world/World';
 import { CelestialBody } from '@/game/physics/CelestialBody';
 import * as THREE from 'three';
+import { createSphere } from './Sphere.prefab';
 
-export type PlanetArgs = {
-    name: string;
-    color: number;
+export type GenericPlanetOpts = {
     radius: number;
     surfaceGravity: number;
     position: THREE.Vector3;
     velocity: THREE.Vector3;
 };
 
-export function createPlanet(
-    // assets: AssetStore,
-    world: World,
-    options: PlanetArgs,
-): Entity {
+type PlanetOpts = GenericPlanetOpts & {
+    name: string;
+    material: THREE.Material;
+};
+
+export function createPlanet(world: World, options: PlanetOpts): Entity {
     const body = new CelestialBody(
         options.radius,
         options.surfaceGravity,
@@ -25,10 +25,7 @@ export function createPlanet(
         new THREE.Quaternion(),
     );
 
-    const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(options.radius, 32, 16),
-        new THREE.MeshStandardMaterial({ color: options.color }),
-    );
+    const mesh = new THREE.Mesh(createSphere(options.radius), options.material);
 
     return world.spawn(options.name, body, mesh);
 }

@@ -6,14 +6,31 @@ import { disposeObject, traverseResources } from '../render/disposeObject';
 
 @injectable()
 export class AssetStore {
-    private loader = new GLTFLoader();
-    private cache = new Map<string, Promise<GLTF>>();
+    private modelLoader = new GLTFLoader();
+    private textureLoader = new THREE.TextureLoader();
+    private modelCache = new Map<string, Promise<GLTF>>();
+    private textureCache = new Map<string, Promise<THREE.Texture>>();
 
-    loadModel(url: string): Promise<GLTF> {
-        const cached = this.cache.get(url);
+    loadTexture(url: string) {
+        const cached = this.textureCache.get(url);
         if (cached) return cached;
 
-        const model = this.loader.loadAsync(url).then((resolved) => {
+        const texture = this.textureLoader.loadAsync(url).then((t) => {
+            t.userData.shared = true;
+            return t;
+        });
+
+        this.textureCache.set(url, texture);
+        texture.catch(() => this.textureCache.delete(url));
+
+        return texture;
+    }
+
+    loadModel(url: string): Promise<GLTF> {
+        const cached = this.modelCache.get(url);
+        if (cached) return cached;
+
+        const model = this.modelLoader.loadAsync(url).then((resolved) => {
             traverseResources(resolved.scene, (r) => {
                 r.userData.shared = true;
             });
@@ -21,8 +38,8 @@ export class AssetStore {
             return resolved;
         });
 
-        this.cache.set(url, model);
-        model.catch(() => this.cache.delete(url));
+        this.modelCache.set(url, model);
+        model.catch(() => this.modelCache.delete(url));
 
         return model;
     }
@@ -33,9 +50,14 @@ export class AssetStore {
     }
 
     dispose() {
-        for (const model of this.cache.values()) {
+        for (const model of this.modelCache.values()) {
             model.then((m) => disposeObject(m.scene, { includeShared: true }));
         }
-        this.cache.clear();
+        this.modelCache.clear();
+
+        for (const texture of this.textureCache.values()) {
+            texture.then((t) => t.dispose());
+        }
+        this.textureCache.clear();
     }
 }
