@@ -10,6 +10,7 @@ import { InputActions } from '@/engine/input/InputActions';
 import { inputActions, type Action } from '../input/actions';
 import { Keyboard } from '@/engine/input/Keyboard';
 import { PlayerController } from '../entities/player/Player.controller';
+import { FollowCameraRig } from '../camera/FollowCameraRig';
 
 export function bindGame(container: Container) {
     container.bind<PlayerController>(PlayerController).toSelf().inSingletonScope();
@@ -26,6 +27,7 @@ export function bindGame(container: Container) {
         interpolation: Universe.interpolation,
     });
 
+    container.bind<FollowCameraRig>(FollowCameraRig).toSelf().inTransientScope();
     container
         .bind<SolarSystemScene>(TYPES.SolarSystemScene)
         .to(SolarSystemScene)

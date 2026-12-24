@@ -8,6 +8,7 @@ import { disposeObject } from '../render/disposeObject';
 export abstract class BaseScene implements EntityListener {
     public readonly scene = new THREE.Scene();
     protected readonly world = new World();
+    public abstract readonly defaultCameraRig: CameraRig;
 
     constructor(...listeners: EntityListener[]) {
         this.world.subscribe(this);
@@ -19,6 +20,7 @@ export abstract class BaseScene implements EntityListener {
     public abstract init(): Promise<void> | void;
     public dispose(): void {
         this.world.clear();
+        this.defaultCameraRig.dispose();
         this.scene.clear();
     }
 
@@ -46,16 +48,19 @@ export class SceneManager {
         return this.activeCameraRig;
     }
 
-    public async setScene(scene: BaseScene) {
+    public async setScene(
+        scene: BaseScene,
+        cameraRig: CameraRig = scene.defaultCameraRig,
+    ) {
         this.activeScene?.dispose();
         this.activeScene = null;
 
         await scene.init();
         this.activeScene = scene;
+        this.setCameraRig(cameraRig);
     }
 
     public setCameraRig(cameraRig: CameraRig) {
-        this.activeCameraRig?.dispose();
         this.activeCameraRig = cameraRig;
     }
 }

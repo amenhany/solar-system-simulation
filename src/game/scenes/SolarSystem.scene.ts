@@ -9,6 +9,7 @@ import { AssetStore } from '@/engine/assets/AssetStore';
 import { createPlayer } from '../entities/player/Player.prefab';
 import { AnimationSystem } from '@/engine/animation/AnimationSystem';
 import { PlayerController } from '../entities/player/Player.controller';
+import { FollowCameraRig } from '../camera/FollowCameraRig';
 
 type PlanetArgs = {
     name: string;
@@ -31,8 +32,9 @@ export class SolarSystemScene extends BaseScene {
         @inject(AssetStore) private readonly assets: AssetStore,
         @inject(PlayerController) controller: PlayerController,
         @inject(AnimationSystem) animation: AnimationSystem,
+        @inject(FollowCameraRig) public readonly defaultCameraRig: FollowCameraRig,
     ) {
-        super(celestial, views, controller, animation);
+        super(celestial, views, controller, animation, defaultCameraRig);
     }
 
     public async init(): Promise<void> {
