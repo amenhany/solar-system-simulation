@@ -6,10 +6,17 @@ import type { PhysicsConfig } from '@/engine/physics/PhysicsConfig';
 import { Universe } from '../physics/Universe';
 import { SolarSystemScene } from '../scenes/SolarSystem.scene';
 import { TYPES } from './Symbols';
+import { InputActions } from '@/engine/input/InputActions';
+import { inputActions, type Action } from '../input/actions';
+import { Keyboard } from '@/engine/input/Keyboard';
 
 export function bindGame(container: Container) {
     container.bind<CelestialSystem>(CelestialSystem).toSelf().inSingletonScope();
     container.bind<System>(ENGINE_TYPES.System).toService(CelestialSystem);
+    container
+        .bind<InputActions<Action>>(InputActions)
+        .toDynamicValue((ctx) => new InputActions(ctx.get(Keyboard), inputActions))
+        .inSingletonScope();
 
     container.bind<PhysicsConfig>(ENGINE_TYPES.PhysicsConfig).toConstantValue({
         fixedTimeStep: Universe.fixedTimeStep,

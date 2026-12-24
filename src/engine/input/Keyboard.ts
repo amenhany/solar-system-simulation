@@ -10,6 +10,7 @@ export class Keyboard {
         // use arrow functions to retain this
         const onKeyDown = (e: Event) => {
             const ke = e as KeyboardEvent;
+            if (!ke.metaKey && !ke.ctrlKey && !ke.altKey) ke.preventDefault();
             if (ke.repeat) return;
             this.held.add(ke.code);
             const callbacks = this.downListeners.get(ke.code);
