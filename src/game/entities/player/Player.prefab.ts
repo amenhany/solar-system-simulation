@@ -1,8 +1,10 @@
+import { Animator } from '@/engine/animation/Animator';
 import type { Entity } from '@/engine/world/Entity';
 import type { AssetStore } from '@engine/assets/AssetStore';
 import type { World } from '@engine/world/World';
 import playerUrl from '@game/assets/models/player.glb?url';
 import * as THREE from 'three';
+import { playerAnimations, PlayerState } from './Player.animations';
 
 type PlayerOptions = {
     position: THREE.Vector3;
@@ -47,5 +49,13 @@ export async function createPlayer(
     root.position.copy(options.position);
     root.scale.set(options.scale, options.scale, options.scale);
 
-    return world.spawn('player', root);
+    const playerState = new PlayerState();
+    const animator = new Animator(
+        playerAnimations,
+        playerState,
+        playerObj,
+        playerModel.animations,
+    );
+
+    return world.spawn('player', root, playerState, animator);
 }
