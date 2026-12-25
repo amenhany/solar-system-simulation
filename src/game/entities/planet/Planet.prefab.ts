@@ -9,6 +9,7 @@ export type GenericPlanetOpts = {
     surfaceGravity: number;
     position: THREE.Vector3;
     velocity: THREE.Vector3;
+    orientation?: THREE.Quaternion;
 };
 
 type PlanetOpts = GenericPlanetOpts & {
@@ -23,7 +24,7 @@ export function createPlanet(world: World, options: PlanetOpts): Entity {
         options.surfaceGravity,
         options.position,
         options.velocity,
-        new THREE.Quaternion(),
+        options.orientation ?? new THREE.Quaternion(),
     );
 
     const mesh =

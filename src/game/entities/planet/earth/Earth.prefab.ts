@@ -42,5 +42,16 @@ export async function createEarth(assets: AssetStore, world: World, options: Ear
     const mesh = new THREE.Mesh(createSphere(options.radius), material);
     mesh.add(new THREE.Mesh(createSphere(options.radius * 1.01), cloudsMaterial));
 
-    return createPlanet(world, { name: 'earth', material, mesh, ...options });
+    const orientation = new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(0, 0, 1),
+        THREE.MathUtils.degToRad(-23.4),
+    );
+
+    return createPlanet(world, {
+        name: 'earth',
+        material,
+        mesh,
+        orientation,
+        ...options,
+    });
 }

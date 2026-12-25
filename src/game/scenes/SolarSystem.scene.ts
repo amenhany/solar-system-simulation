@@ -28,7 +28,7 @@ export class SolarSystemScene extends BaseScene {
     public async init(): Promise<void> {
         await createPlayer(this.assets, this.world, {
             position: new THREE.Vector3(-24494, 0, 300),
-            velocity: new THREE.Vector3(0, 102.89, 0),
+            velocity: new THREE.Vector3(32.66, 0, 70.23),
             scale: 0.1,
         });
 
@@ -51,7 +51,7 @@ export class SolarSystemScene extends BaseScene {
             radius: 200,
             surfaceGravity: 8,
             position: new THREE.Vector3(-24494, 0, 0),
-            velocity: new THREE.Vector3(0, 70.23, 0),
+            velocity: new THREE.Vector3(0, 0, 70.23),
             sunPosition,
         });
 
@@ -59,7 +59,7 @@ export class SolarSystemScene extends BaseScene {
             radius: 50,
             surfaceGravity: 3,
             position: new THREE.Vector3(-23549, 0, 0),
-            velocity: new THREE.Vector3(0, 51.4, 0),
+            velocity: new THREE.Vector3(0, 0, 51.4),
         });
 
         this.scene.add(new THREE.AmbientLight(0xffffff, 0.2));
