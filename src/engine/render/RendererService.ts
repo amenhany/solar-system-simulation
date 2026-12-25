@@ -5,6 +5,7 @@ import { TYPES } from '@engine/di/Symbols';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import type { Pass } from 'three/addons/postprocessing/Pass.js';
 
 @injectable()
 export class RendererService implements ResizeListener {
@@ -64,6 +65,11 @@ export class RendererService implements ResizeListener {
 
     public setAnimationLoop(callback: ((time: number) => void) | null) {
         this.instance.setAnimationLoop(callback);
+    }
+
+    public setEffects(effects: readonly Pass[]) {
+        this.composer.passes = [this.renderPass, ...effects, this.outputPass];
+        this.composer.setPixelRatio(this.instance.getPixelRatio());
     }
 
     public dispose(): void {

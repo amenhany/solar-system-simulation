@@ -13,6 +13,7 @@ import { createEarth } from '../entities/planet/earth/Earth.prefab';
 import { createMoon } from '../entities/planet/Moon.prefab';
 import { EarthEffectsSystem } from '../entities/planet/earth/Earth.effects';
 import { loadSkybox } from '../environment/skybox';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -44,7 +45,8 @@ export class SolarSystemScene extends BaseScene {
 
         const sun = createSun(this.world, {
             name: 'sun',
-            color: 0xffcc33,
+            color: 0xffaa44,
+            brightness: 12,
             radius: 1500,
             spinSpeed: 0,
             surfaceGravity: 50,
@@ -75,6 +77,12 @@ export class SolarSystemScene extends BaseScene {
             position: new THREE.Vector3(-23549, 0, 0),
             velocity: new THREE.Vector3(0, 0, 51.4),
         });
+
+        const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0, 2);
+        [1, 1, 0.15, 0, 0].forEach((weight, i) =>
+            bloom.bloomTintColors[i].setScalar(weight),
+        );
+        this._effects.push(bloom);
 
         this.scene.add(new THREE.AmbientLight(0xffffff, 0.2));
         this.scene.background = await loadSkybox(this.assets);

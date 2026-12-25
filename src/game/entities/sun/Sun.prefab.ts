@@ -9,6 +9,7 @@ import { createSphere } from '../planet/Sphere.prefab';
 type SunOpts = GenericPlanetOpts & {
     name: string;
     color: number;
+    brightness: number;
     light: {
         intensity: number;
         color: number;
@@ -31,7 +32,9 @@ export function createSun(
 
     const mesh = new THREE.Mesh(
         createSphere(options.radius),
-        new THREE.MeshBasicMaterial({ color: options.color }), // emits light, shouldn't be dark
+        new THREE.MeshBasicMaterial({
+            color: new THREE.Color(options.color).multiplyScalar(options.brightness),
+        }), // basic material as it emits light, shouldn't be dark
     );
 
     const light = new THREE.PointLight(
