@@ -8,6 +8,7 @@ import { disposeObject, traverseResources } from '../render/disposeObject';
 export class AssetStore {
     private modelLoader = new GLTFLoader();
     private textureLoader = new THREE.TextureLoader();
+    private cubeTextureLoader = new THREE.CubeTextureLoader();
     private modelCache = new Map<string, Promise<GLTF>>();
     private textureCache = new Map<string, Promise<THREE.Texture>>();
 
@@ -22,6 +23,22 @@ export class AssetStore {
 
         this.textureCache.set(url, texture);
         texture.catch(() => this.textureCache.delete(url));
+
+        return texture;
+    }
+
+    loadCubeTexture(url: string[]) {
+        const key = url.join('|');
+        const cached = this.textureCache.get(key);
+        if (cached) return cached;
+
+        const texture = this.cubeTextureLoader.loadAsync(url).then((t) => {
+            t.userData.shared = true;
+            return t;
+        });
+
+        this.textureCache.set(key, texture);
+        texture.catch(() => this.textureCache.delete(key));
 
         return texture;
     }

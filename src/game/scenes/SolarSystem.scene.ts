@@ -12,6 +12,7 @@ import { createSun } from '../entities/sun/Sun.prefab';
 import { createEarth } from '../entities/planet/earth/Earth.prefab';
 import { createMoon } from '../entities/planet/Moon.prefab';
 import { EarthEffectsSystem } from '../entities/planet/earth/Earth.effects';
+import { loadSkybox } from '../environment/skybox';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -76,6 +77,7 @@ export class SolarSystemScene extends BaseScene {
         });
 
         this.scene.add(new THREE.AmbientLight(0xffffff, 0.2));
+        this.scene.background = await loadSkybox(this.assets);
     }
 
     public dispose(): void {
