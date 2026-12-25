@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import type { Pass } from 'three/addons/postprocessing/Pass.js';
+import { CameraPass } from './CameraPass';
 
 @injectable()
 export class RendererService implements ResizeListener {
@@ -13,6 +14,7 @@ export class RendererService implements ResizeListener {
     private readonly composer: EffectComposer;
     private readonly renderPass: RenderPass;
     private readonly outputPass: OutputPass;
+    private cameraPasses: CameraPass[] = [];
 
     constructor(
         @inject(TYPES.ContainerElement) container: HTMLElement,
@@ -33,6 +35,10 @@ export class RendererService implements ResizeListener {
             {
                 type: THREE.HalfFloatType,
                 samples: 4,
+                depthTexture: new THREE.DepthTexture(
+                    window.innerWidth,
+                    window.innerHeight,
+                ),
             },
         );
 
@@ -60,6 +66,11 @@ export class RendererService implements ResizeListener {
     public render(scene: THREE.Scene, camera: THREE.Camera): void {
         this.renderPass.scene = scene;
         this.renderPass.camera = camera;
+
+        for (const pass of this.cameraPasses) {
+            pass.setCamera(camera);
+        }
+
         this.composer.render();
     }
 
@@ -70,6 +81,7 @@ export class RendererService implements ResizeListener {
     public setEffects(effects: readonly Pass[]) {
         this.composer.passes = [this.renderPass, ...effects, this.outputPass];
         this.composer.setPixelRatio(this.instance.getPixelRatio());
+        this.cameraPasses = effects.filter((e) => e instanceof CameraPass);
     }
 
     public dispose(): void {

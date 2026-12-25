@@ -14,6 +14,7 @@ import { createMoon } from '../entities/planet/Moon.prefab';
 import { EarthEffectsSystem } from '../entities/planet/earth/Earth.effects';
 import { loadSkybox } from '../environment/skybox';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { AtmospherePass } from '../entities/planet/atmosphere/AtmospherePass';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -60,8 +61,9 @@ export class SolarSystemScene extends BaseScene {
 
         const sunPosition = sun.get(THREE.Object3D)!.position; // we get it here to track its updating position
 
-        await createEarth(this.assets, this.world, {
-            radius: 200,
+        const earthRadius = 200;
+        const earth = await createEarth(this.assets, this.world, {
+            radius: earthRadius,
             surfaceGravity: 8,
             spinSpeed: 0.026,
             position: new THREE.Vector3(-24494, 0, 0),
@@ -77,6 +79,14 @@ export class SolarSystemScene extends BaseScene {
             position: new THREE.Vector3(-23549, 0, 0),
             velocity: new THREE.Vector3(0, 0, 51.4),
         });
+
+        const earthPosition = earth.get(THREE.Object3D)!.position;
+        const atmosphereFactor = 1.322;
+        const atmosphere = new AtmospherePass(
+            earthPosition,
+            earthRadius * atmosphereFactor,
+        );
+        this._effects.push(atmosphere);
 
         const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0, 2);
         [1, 1, 0.15, 0, 0].forEach((weight, i) =>
