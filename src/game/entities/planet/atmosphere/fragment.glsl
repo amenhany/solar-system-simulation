@@ -20,6 +20,7 @@ uniform vec3 uScatteringCoefficients;
 // float ditherStrength;
 // float ditherScale;
 uniform float uDensityFalloff;
+uniform sampler2D uBakedOpticalDepth;
 
 float maxFloat = 1e20;
 
@@ -68,6 +69,34 @@ float opticalDepth(vec3 rayOrigin, vec3 rayDir, float rayLength) {
     return opticalDepth / uPlanetRadius;
 }
 
+// Look up optical depth for any ray that starts inside atmosphere, and goes all the way through it
+// Note: for rays that don't go all the way through atmosphere, do the following:
+// a = optical depth from rayOrigin to atmosphere shell
+// b = optical depth from rayEnd to atmosphere shell
+// a - b = optical depth from rayOrigin to rayEnd
+float opticalDepthBaked(vec3 rayOrigin, vec3 rayDir) {
+    float height = length(rayOrigin - uPlanetCenter) - uPlanetRadius;
+    // O when rayOrigin is on planet surface, 1 when on atmosphere shell
+    float height01 = height / (uAtmosphereRadius - uPlanetRadius);
+    // O when rayDir looks straight up from planet surface; 1 when it looks straight down
+    float angle01 = (dot(normalize(uPlanetCenter - rayOrigin), rayDir) * 0.5 + 0.5);
+    // Look up optical depth
+    return texture2D(uBakedOpticalDepth, vec2(angle01, height01)).r;
+}
+
+float opticalDepthBaked2(vec3 rayOrigin, vec3 rayDir, float rayLength) {
+    vec3 endPoint = rayOrigin + rayDir * rayLength;
+    float d = dot(rayDir, normalize(rayOrigin - uPlanetCenter));
+    float opticalDepth = 0.0;
+
+	const float blendStrength = 1.5;
+    float w = clamp(d * blendStrength + 0.5, 0.0, 1.0);
+
+    float d1 = opticalDepthBaked(rayOrigin, rayDir) - opticalDepthBaked(endPoint, rayDir);
+    float d2 = opticalDepthBaked(endPoint, -rayDir) - opticalDepthBaked(rayOrigin, -rayDir);
+    return mix(d2, d1, w);
+}
+
 vec3 calculateLight(vec3 rayOrigin, vec3 rayDir, float rayLength, vec3 originalCol) {
     vec3 inScatterPoint = rayOrigin;
     float stepSize = rayLength / (uNumInScatteringPoints - 1.0);
@@ -75,9 +104,9 @@ vec3 calculateLight(vec3 rayOrigin, vec3 rayDir, float rayLength, vec3 originalC
     float viewRayOpticalDepth = 0.0;
 
     for (float i = 0.0; i < uNumInScatteringPoints; i++) {
-        float sunRayLength = raySphere(uPlanetCenter, uAtmosphereRadius, inScatterPoint, dirToSun).y;
-        float sunRayOpticalDepth = opticalDepth(inScatterPoint, dirToSun, sunRayLength);
-        viewRayOpticalDepth = opticalDepth(inScatterPoint, -rayDir, stepSize * i);
+        // float sunRayLength = raySphere(uPlanetCenter, uAtmosphereRadius, inScatterPoint, dirToSun).y;
+        float sunRayOpticalDepth = opticalDepthBaked(inScatterPoint + dirToSun, dirToSun);
+        viewRayOpticalDepth = opticalDepthBaked2(inScatterPoint, -rayDir, stepSize * i);
         vec3 transmittance = exp(-(sunRayOpticalDepth + viewRayOpticalDepth) * uScatteringCoefficients);
         float localDensity = densityAtPoint(inScatterPoint);
 

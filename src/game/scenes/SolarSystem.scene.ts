@@ -86,6 +86,8 @@ export class SolarSystemScene extends BaseScene {
             atmosphereRadius: earthRadius * atmosphereFactor,
             scatteringStrength: 21.23,
             wavelengths: new THREE.Vector3(700, 530, 460),
+            densityFalloff: 4.3,
+            intensity: 0.6,
         });
         this._effects.push(atmosphere);
 

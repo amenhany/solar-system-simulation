@@ -2,11 +2,14 @@ import { CameraPass } from '@/engine/render/CameraPass';
 import * as THREE from 'three';
 import vertexShader from './vertex.glsl';
 import fragmentShader from './fragment.glsl';
+import { bakeOpticalDepth } from './bakeOpticalDepth';
 
 type AtmosphereOpts = {
     atmosphereRadius: number;
     wavelengths: THREE.Vector3;
     scatteringStrength: number;
+    densityFalloff: number;
+    intensity: number;
 };
 
 function getScattering(wavelength: number, scatteringStrength: number) {
@@ -30,10 +33,17 @@ export class AtmospherePass extends CameraPass {
                     uAtmosphereRadius: { value: options.atmosphereRadius },
                     uSunPosition: { value: sunPosition },
 
+                    uBakedOpticalDepth: {
+                        value: bakeOpticalDepth(
+                            options.atmosphereRadius / planetRadius,
+                            options.densityFalloff,
+                        ),
+                    },
+
                     uNumInScatteringPoints: { value: 10 },
                     uNumOpticalDepthPoints: { value: 10 },
-                    uDensityFalloff: { value: 4.3 },
-                    uIntensity: { value: 0.7 },
+                    uDensityFalloff: { value: options.densityFalloff },
+                    uIntensity: { value: options.intensity },
                     uScatteringCoefficients: {
                         value: new THREE.Vector3(
                             getScattering(
@@ -57,5 +67,10 @@ export class AtmospherePass extends CameraPass {
             }),
             'uMainTex',
         );
+    }
+
+    dispose(): void {
+        this.uniforms.uBakedOpticalDepth.value.dispose();
+        super.dispose();
     }
 }
