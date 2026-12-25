@@ -84,7 +84,9 @@ export class SolarSystemScene extends BaseScene {
         const atmosphereFactor = 1.322;
         const atmosphere = new AtmospherePass(
             earthPosition,
+            earthRadius,
             earthRadius * atmosphereFactor,
+            sunPosition,
         );
         this._effects.push(atmosphere);
 
