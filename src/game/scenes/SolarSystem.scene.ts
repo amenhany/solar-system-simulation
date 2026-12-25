@@ -82,12 +82,11 @@ export class SolarSystemScene extends BaseScene {
 
         const earthPosition = earth.get(THREE.Object3D)!.position;
         const atmosphereFactor = 1.322;
-        const atmosphere = new AtmospherePass(
-            earthPosition,
-            earthRadius,
-            earthRadius * atmosphereFactor,
-            sunPosition,
-        );
+        const atmosphere = new AtmospherePass(earthPosition, earthRadius, sunPosition, {
+            atmosphereRadius: earthRadius * atmosphereFactor,
+            scatteringStrength: 21.23,
+            wavelengths: new THREE.Vector3(700, 530, 460),
+        });
         this._effects.push(atmosphere);
 
         const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0, 2);

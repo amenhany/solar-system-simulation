@@ -15,8 +15,8 @@ varying vec3 viewVector;
 // Paramaters
 uniform float uNumInScatteringPoints;
 uniform float uNumOpticalDepthPoints;
-// float intensity;
-// vec4 scatteringCoefficients;
+uniform float uIntensity;
+uniform vec3 uScatteringCoefficients;
 // float ditherStrength;
 // float ditherScale;
 uniform float uDensityFalloff;
@@ -68,22 +68,26 @@ float opticalDepth(vec3 rayOrigin, vec3 rayDir, float rayLength) {
     return opticalDepth / uPlanetRadius;
 }
 
-float calculateLight(vec3 rayOrigin, vec3 rayDir, float rayLength) {
+vec3 calculateLight(vec3 rayOrigin, vec3 rayDir, float rayLength, vec3 originalCol) {
     vec3 inScatterPoint = rayOrigin;
     float stepSize = rayLength / (uNumInScatteringPoints - 1.0);
-    float inScatteredLight = 0.0;
+    vec3 inScatteredLight = vec3(0.0, 0.0, 0.0);
+    float viewRayOpticalDepth = 0.0;
 
     for (float i = 0.0; i < uNumInScatteringPoints; i++) {
         float sunRayLength = raySphere(uPlanetCenter, uAtmosphereRadius, inScatterPoint, dirToSun).y;
         float sunRayOpticalDepth = opticalDepth(inScatterPoint, dirToSun, sunRayLength);
-        float viewRayOpticalDepth = opticalDepth(inScatterPoint, -rayDir, stepSize * i);
-        float transmittance = exp(-(sunRayOpticalDepth + viewRayOpticalDepth));
+        viewRayOpticalDepth = opticalDepth(inScatterPoint, -rayDir, stepSize * i);
+        vec3 transmittance = exp(-(sunRayOpticalDepth + viewRayOpticalDepth) * uScatteringCoefficients);
         float localDensity = densityAtPoint(inScatterPoint);
 
-        inScatteredLight += localDensity * transmittance * stepSize / uPlanetRadius;
+        inScatteredLight += localDensity * transmittance;
         inScatterPoint += rayDir * stepSize;
     }
-    return inScatteredLight;
+    inScatteredLight *= uScatteringCoefficients * uIntensity * stepSize / uPlanetRadius;
+
+    float originalColTransmittance = exp(-viewRayOpticalDepth);
+    return originalCol * originalColTransmittance + inScatteredLight;
 }
 
 
@@ -108,8 +112,8 @@ void main() {
     if (dstThroughAtmosphere > 0.0) {
         const float epsilon = 0.0001;
         vec3 pointInAtmosphere = rayOrigin + rayDir * (dstToAtmosphere + epsilon);
-        float light = calculateLight(pointInAtmosphere, rayDir, dstThroughAtmosphere - epsilon * 2.0);
-        gl_FragColor = originalCol * (1.0 - light) + light;
+        vec3 light = calculateLight(pointInAtmosphere, rayDir, dstThroughAtmosphere - epsilon * 2.0, originalCol.rgb);
+        gl_FragColor = vec4(light, originalCol.w);
     } else {
         gl_FragColor = originalCol;
     }
