@@ -21,6 +21,7 @@ uniform vec3 uScatteringCoefficients;
 // float ditherScale;
 uniform float uDensityFalloff;
 uniform sampler2D uBakedOpticalDepth;
+uniform float uDaytimeFade;
 
 float maxFloat = 1e20;
 
@@ -97,7 +98,7 @@ float opticalDepthBaked2(vec3 rayOrigin, vec3 rayDir, float rayLength) {
     return mix(d2, d1, w);
 }
 
-vec3 calculateLight(vec3 rayOrigin, vec3 rayDir, float rayLength, vec3 originalCol) {
+vec3 calculateLight(vec3 rayOrigin, vec3 rayDir, float rayLength, vec3 originalCol, bool isSky) {
     vec3 inScatterPoint = rayOrigin;
     float stepSize = rayLength / (uNumInScatteringPoints - 1.0);
     vec3 inScatteredLight = vec3(0.0, 0.0, 0.0);
@@ -115,6 +116,11 @@ vec3 calculateLight(vec3 rayOrigin, vec3 rayDir, float rayLength, vec3 originalC
     }
     inScatteredLight *= uScatteringCoefficients * uIntensity * stepSize / uPlanetRadius;
 
+    if (isSky) {
+        float backgroundBrightness = clamp(dot(inScatteredLight, vec3(1.0)) / 3.0 * uDaytimeFade, 0.0, 1.0);
+        originalCol *= 1.0 - backgroundBrightness;
+    }
+
     float originalColTransmittance = exp(-viewRayOpticalDepth);
     return originalCol * originalColTransmittance + inScatteredLight;
 }
@@ -131,6 +137,8 @@ void main() {
     float sceneDepthNonLinear = texture2D(uCameraDepthTexture, vUv).r;
     float dstToSurface = LinearEyeDepth(sceneDepthNonLinear) * length(viewVector);
 
+    bool isSky = sceneDepthNonLinear >= 1.0;
+
     vec3 rayOrigin = uWorldSpaceCameraPos;
     vec3 rayDir = normalize(viewVector);
 
@@ -141,7 +149,7 @@ void main() {
     if (dstThroughAtmosphere > 0.0) {
         const float epsilon = 0.0001;
         vec3 pointInAtmosphere = rayOrigin + rayDir * (dstToAtmosphere + epsilon);
-        vec3 light = calculateLight(pointInAtmosphere, rayDir, dstThroughAtmosphere - epsilon * 2.0, originalCol.rgb);
+        vec3 light = calculateLight(pointInAtmosphere, rayDir, dstThroughAtmosphere - epsilon * 2.0, originalCol.rgb, isSky);
         gl_FragColor = vec4(light, originalCol.w);
     } else {
         gl_FragColor = originalCol;

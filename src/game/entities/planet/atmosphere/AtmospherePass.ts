@@ -40,6 +40,7 @@ export class AtmospherePass extends CameraPass {
                         ),
                     },
 
+                    uDaytimeFade: { value: 6 }, // lower = persisting stars
                     uNumInScatteringPoints: { value: 10 },
                     uNumOpticalDepthPoints: { value: 10 },
                     uDensityFalloff: { value: options.densityFalloff },
