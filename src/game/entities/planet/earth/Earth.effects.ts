@@ -8,6 +8,7 @@ export class EarthEffects {
     constructor(
         public readonly clouds: Object3D,
         public cloudSpeed: number,
+        public readonly time: { value: number },
     ) {}
 }
 
@@ -27,5 +28,6 @@ export class EarthEffectsSystem implements System, EntityListener {
     update({ dt }: FrameContext): void {
         if (!this.effects) return;
         this.effects.clouds.rotation.y += this.effects.cloudSpeed * dt;
+        this.effects.time.value += dt;
     }
 }

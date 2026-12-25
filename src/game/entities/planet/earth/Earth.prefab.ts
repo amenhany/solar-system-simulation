@@ -9,6 +9,7 @@ import earthNightUrl from '@game/assets/textures/4k_earth_nightmap.jpg?url';
 import earthSpecularUrl from '@game/assets/textures/2k_earth_specular_map.png?url';
 import earthNormalUrl from '@game/assets/textures/8k_earth_normal_map.png?url';
 import cloudsUrl from '@game/assets/textures/4k_earth_clouds.jpg?url';
+import waterUrl from '@game/assets/textures/waternormals.jpg?url';
 import { EarthEffects } from './Earth.effects';
 
 type EarthOpts = GenericPlanetOpts & {
@@ -17,19 +18,21 @@ type EarthOpts = GenericPlanetOpts & {
 };
 
 export async function createEarth(assets: AssetStore, world: World, options: EarthOpts) {
-    const [day, night, specular, normal, clouds] = await Promise.all([
+    const [day, night, specular, normal, clouds, ripples] = await Promise.all([
         assets.loadTexture(earthDayUrl),
         assets.loadTexture(earthNightUrl),
         assets.loadTexture(earthSpecularUrl),
         assets.loadTexture(earthNormalUrl),
         assets.loadTexture(cloudsUrl),
+        assets.loadTexture(waterUrl),
     ]);
 
-    const { material } = createEarthMaterial({
+    const { material, uniforms } = createEarthMaterial({
         day,
         night,
         specular,
         normal,
+        ripples,
         sunPosition: options.sunPosition,
     });
 
@@ -50,7 +53,7 @@ export async function createEarth(assets: AssetStore, world: World, options: Ear
         THREE.MathUtils.degToRad(-23.4),
     );
 
-    const effects = new EarthEffects(cloudMesh, options.cloudSpeed);
+    const effects = new EarthEffects(cloudMesh, options.cloudSpeed, uniforms.uTime);
 
     return createPlanet(
         world,
