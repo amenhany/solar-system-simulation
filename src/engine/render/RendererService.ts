@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import type { Pass } from 'three/addons/postprocessing/Pass.js';
 import { CameraPass } from './CameraPass';
+import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
 
 @injectable()
 export class RendererService implements ResizeListener {
@@ -14,6 +15,7 @@ export class RendererService implements ResizeListener {
     private readonly composer: EffectComposer;
     private readonly renderPass: RenderPass;
     private readonly outputPass: OutputPass;
+    private readonly fxaaPass: FXAAPass;
     private cameraPasses: CameraPass[] = [];
 
     constructor(
@@ -34,7 +36,7 @@ export class RendererService implements ResizeListener {
             window.innerHeight,
             {
                 type: THREE.HalfFloatType,
-                samples: 4,
+                // samples: 4,
                 depthTexture: new THREE.DepthTexture(
                     window.innerWidth,
                     window.innerHeight,
@@ -50,6 +52,9 @@ export class RendererService implements ResizeListener {
 
         this.outputPass = new OutputPass();
         this.composer.addPass(this.outputPass);
+
+        this.fxaaPass = new FXAAPass();
+        this.composer.addPass(this.fxaaPass);
 
         container.appendChild(this.instance.domElement);
         viewport.subscribe(this);
@@ -79,12 +84,18 @@ export class RendererService implements ResizeListener {
     }
 
     public setEffects(effects: readonly Pass[]) {
-        this.composer.passes = [this.renderPass, ...effects, this.outputPass];
+        this.composer.passes = [
+            this.renderPass,
+            ...effects,
+            this.outputPass,
+            this.fxaaPass,
+        ];
         this.composer.setPixelRatio(this.instance.getPixelRatio());
         this.cameraPasses = effects.filter((e) => e instanceof CameraPass);
     }
 
     public dispose(): void {
+        this.fxaaPass.dispose();
         this.outputPass.dispose();
         this.renderPass.dispose();
         this.composer.dispose();
