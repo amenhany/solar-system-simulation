@@ -7,6 +7,7 @@ import { createSphere } from './Sphere.prefab';
 export type GenericPlanetOpts = {
     radius: number;
     surfaceGravity: number;
+    spinSpeed: number;
     position: THREE.Vector3;
     velocity: THREE.Vector3;
     orientation?: THREE.Quaternion;
@@ -18,10 +19,15 @@ type PlanetOpts = GenericPlanetOpts & {
     mesh?: THREE.Mesh;
 };
 
-export function createPlanet(world: World, options: PlanetOpts): Entity {
+export function createPlanet(
+    world: World,
+    options: PlanetOpts,
+    ...components: object[]
+): Entity {
     const body = new CelestialBody(
         options.radius,
         options.surfaceGravity,
+        options.spinSpeed,
         options.position,
         options.velocity,
         options.orientation ?? new THREE.Quaternion(),
@@ -30,5 +36,5 @@ export function createPlanet(world: World, options: PlanetOpts): Entity {
     const mesh =
         options.mesh ?? new THREE.Mesh(createSphere(options.radius), options.material);
 
-    return world.spawn(options.name, body, mesh);
+    return world.spawn(options.name, body, mesh, ...components);
 }

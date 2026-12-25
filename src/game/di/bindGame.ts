@@ -11,12 +11,15 @@ import { inputActions, type Action } from '../input/actions';
 import { Keyboard } from '@/engine/input/Keyboard';
 import { PlayerController } from '../entities/player/Player.controller';
 import { FollowCameraRig } from '../camera/FollowCameraRig';
+import { EarthEffectsSystem } from '../entities/planet/earth/Earth.effects';
 
 export function bindGame(container: Container) {
     container.bind<PlayerController>(PlayerController).toSelf().inSingletonScope();
     container.bind<System>(ENGINE_TYPES.System).toService(PlayerController);
     container.bind<CelestialSystem>(CelestialSystem).toSelf().inSingletonScope();
     container.bind<System>(ENGINE_TYPES.System).toService(CelestialSystem);
+    container.bind<EarthEffectsSystem>(EarthEffectsSystem).toSelf().inSingletonScope();
+    container.bind<System>(ENGINE_TYPES.System).toService(EarthEffectsSystem);
     container
         .bind<InputActions<Action>>(InputActions)
         .toDynamicValue((ctx) => new InputActions(ctx.get(Keyboard), inputActions))

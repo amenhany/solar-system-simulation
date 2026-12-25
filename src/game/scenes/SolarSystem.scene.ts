@@ -11,6 +11,7 @@ import { FollowCameraRig } from '../camera/FollowCameraRig';
 import { createSun } from '../entities/sun/Sun.prefab';
 import { createEarth } from '../entities/planet/earth/Earth.prefab';
 import { createMoon } from '../entities/planet/Moon.prefab';
+import { EarthEffectsSystem } from '../entities/planet/earth/Earth.effects';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -21,8 +22,16 @@ export class SolarSystemScene extends BaseScene {
         @inject(PlayerController) controller: PlayerController,
         @inject(AnimationSystem) animation: AnimationSystem,
         @inject(FollowCameraRig) public readonly defaultCameraRig: FollowCameraRig,
+        @inject(EarthEffectsSystem) earthEffectsSystem: EarthEffectsSystem,
     ) {
-        super(celestial, views, controller, animation, defaultCameraRig);
+        super(
+            celestial,
+            views,
+            controller,
+            animation,
+            defaultCameraRig,
+            earthEffectsSystem,
+        );
     }
 
     public async init(): Promise<void> {
@@ -36,6 +45,7 @@ export class SolarSystemScene extends BaseScene {
             name: 'sun',
             color: 0xffcc33,
             radius: 1500,
+            spinSpeed: 0,
             surfaceGravity: 50,
             position: new THREE.Vector3(0, 0, 0),
             velocity: new THREE.Vector3(),
@@ -50,14 +60,17 @@ export class SolarSystemScene extends BaseScene {
         await createEarth(this.assets, this.world, {
             radius: 200,
             surfaceGravity: 8,
+            spinSpeed: 0.026,
             position: new THREE.Vector3(-24494, 0, 0),
             velocity: new THREE.Vector3(0, 0, 70.23),
             sunPosition,
+            cloudSpeed: 0.005,
         });
 
         await createMoon(this.assets, this.world, {
             radius: 50,
             surfaceGravity: 3,
+            spinSpeed: 0.0196,
             position: new THREE.Vector3(-23549, 0, 0),
             velocity: new THREE.Vector3(0, 0, 51.4),
         });

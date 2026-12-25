@@ -2,7 +2,7 @@ import { Phase, type FrameContext, type System } from '@/engine/loop/System';
 import { Rigidbody } from '@/engine/physics/Rigidbody';
 import { injectable } from 'inversify';
 import { Universe } from './Universe';
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import type { Entity } from '@engine/world/Entity';
 import type { EntityListener } from '@/engine/world/World';
 import { CelestialBody } from './CelestialBody';
@@ -12,6 +12,10 @@ export class CelestialSystem implements System, EntityListener {
     public readonly phase = Phase.Fixed;
     private readonly sources = new Set<Rigidbody>();
     private readonly _bodies = new Set<Rigidbody>();
+
+    private accOut = new Vector3();
+    private spin = new Quaternion();
+    private UP = new Vector3(0, 1, 0);
 
     addBody(entity: Entity, body: Rigidbody): void {
         this._bodies.add(body);
@@ -38,16 +42,22 @@ export class CelestialSystem implements System, EntityListener {
     update(ctx: FrameContext): void {
         const { dt } = ctx;
         for (const b of this._bodies) {
-            const a = accelerationAt(this.sources, b.position, b);
-            b.velocity.addScaledVector(a, dt);
+            accelerationAt(this.sources, b.position, this.accOut, b);
+            b.velocity.addScaledVector(this.accOut, dt);
         }
         for (const b of this._bodies) b.position.addScaledVector(b.velocity, dt);
+
+        for (const b of this.sources) {
+            this.spin.setFromAxisAngle(this.UP, (b as CelestialBody).spinSpeed * dt);
+            b.orientation.multiply(this.spin).normalize();
+        }
     }
 }
 
 function accelerationAt(
     bodies: ReadonlySet<Rigidbody>,
     point: Vector3,
+    out: Vector3,
     ignore?: Rigidbody,
 ): Vector3 {
     let ax = 0,
@@ -72,5 +82,5 @@ function accelerationAt(
         az += dz * f;
     }
 
-    return new Vector3(ax, ay, az);
+    return out.set(ax, ay, az);
 }

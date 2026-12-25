@@ -9,9 +9,11 @@ import earthNightUrl from '@game/assets/textures/4k_earth_nightmap.jpg?url';
 import earthSpecularUrl from '@game/assets/textures/2k_earth_specular_map.png?url';
 import earthNormalUrl from '@game/assets/textures/8k_earth_normal_map.png?url';
 import cloudsUrl from '@game/assets/textures/4k_earth_clouds.jpg?url';
+import { EarthEffects } from './Earth.effects';
 
 type EarthOpts = GenericPlanetOpts & {
     sunPosition: THREE.Vector3;
+    cloudSpeed: number;
 };
 
 export async function createEarth(assets: AssetStore, world: World, options: EarthOpts) {
@@ -40,18 +42,25 @@ export async function createEarth(assets: AssetStore, world: World, options: Ear
     });
 
     const mesh = new THREE.Mesh(createSphere(options.radius), material);
-    mesh.add(new THREE.Mesh(createSphere(options.radius * 1.01), cloudsMaterial));
+    const cloudMesh = new THREE.Mesh(createSphere(options.radius * 1.01), cloudsMaterial);
+    mesh.add(cloudMesh);
 
     const orientation = new THREE.Quaternion().setFromAxisAngle(
         new THREE.Vector3(0, 0, 1),
         THREE.MathUtils.degToRad(-23.4),
     );
 
-    return createPlanet(world, {
-        name: 'earth',
-        material,
-        mesh,
-        orientation,
-        ...options,
-    });
+    const effects = new EarthEffects(cloudMesh, options.cloudSpeed);
+
+    return createPlanet(
+        world,
+        {
+            name: 'earth',
+            material,
+            mesh,
+            orientation,
+            ...options,
+        },
+        effects,
+    );
 }

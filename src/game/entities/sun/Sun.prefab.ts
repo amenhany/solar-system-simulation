@@ -23,9 +23,10 @@ export function createSun(
     const body = new CelestialBody(
         options.radius,
         options.surfaceGravity,
+        options.spinSpeed,
         options.position,
         options.velocity,
-        new THREE.Quaternion(),
+        options.orientation ?? new THREE.Quaternion(),
     );
 
     const mesh = new THREE.Mesh(

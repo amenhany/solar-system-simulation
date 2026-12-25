@@ -5,10 +5,12 @@ import { Universe } from './Universe';
 export class CelestialBody extends Rigidbody {
     radius: number;
     surfaceGravity: number;
+    spinSpeed: number; // rad/s
 
     constructor(
         radius: number,
         surfaceGravity: number,
+        spinSpeed: number,
         initialPosition: Vector3,
         initialVelocity: Vector3,
         initialOrientation: Quaternion,
@@ -22,5 +24,6 @@ export class CelestialBody extends Rigidbody {
 
         this.radius = radius;
         this.surfaceGravity = surfaceGravity;
+        this.spinSpeed = spinSpeed;
     }
 }
