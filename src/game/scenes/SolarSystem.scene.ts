@@ -9,7 +9,7 @@ import { AnimationSystem } from '@/engine/animation/AnimationSystem';
 import { PlayerController } from '../entities/player/Player.controller';
 import { FollowCameraRig } from '../camera/FollowCameraRig';
 import { createSun } from '../entities/sun/Sun.prefab';
-import { createEarth } from '../entities/planet/Earth.prefab';
+import { createEarth } from '../entities/planet/earth/Earth.prefab';
 import { createMoon } from '../entities/planet/Moon.prefab';
 
 @injectable()
@@ -32,7 +32,7 @@ export class SolarSystemScene extends BaseScene {
             scale: 0.1,
         });
 
-        createSun(this.world, {
+        const sun = createSun(this.world, {
             name: 'sun',
             color: 0xffcc33,
             radius: 1500,
@@ -45,11 +45,14 @@ export class SolarSystemScene extends BaseScene {
             },
         });
 
+        const sunPosition = sun.get(THREE.Object3D)!.position; // we get it here to track its updating position
+
         await createEarth(this.assets, this.world, {
             radius: 200,
             surfaceGravity: 8,
             position: new THREE.Vector3(-24494, 0, 0),
             velocity: new THREE.Vector3(0, 70.23, 0),
+            sunPosition,
         });
 
         await createMoon(this.assets, this.world, {

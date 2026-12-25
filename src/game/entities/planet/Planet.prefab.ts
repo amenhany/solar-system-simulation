@@ -14,6 +14,7 @@ export type GenericPlanetOpts = {
 type PlanetOpts = GenericPlanetOpts & {
     name: string;
     material: THREE.Material;
+    mesh?: THREE.Mesh;
 };
 
 export function createPlanet(world: World, options: PlanetOpts): Entity {
@@ -25,7 +26,8 @@ export function createPlanet(world: World, options: PlanetOpts): Entity {
         new THREE.Quaternion(),
     );
 
-    const mesh = new THREE.Mesh(createSphere(options.radius), options.material);
+    const mesh =
+        options.mesh ?? new THREE.Mesh(createSphere(options.radius), options.material);
 
     return world.spawn(options.name, body, mesh);
 }
