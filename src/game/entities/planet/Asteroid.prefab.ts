@@ -3,11 +3,9 @@ import * as THREE from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import asteroidUrl from "@game/assets/models/asteroid.stl?url";
 import { createPlanet, type GenericPlanetOpts } from "./Planet.prefab";
-import type { AssetStore } from "@/engine/assets/AssetStore";
 
 export async function createAsteroid(
   world: World,
-  assets: AssetStore,
   options: GenericPlanetOpts,
 ) {
   const geometry = await new STLLoader().loadAsync(asteroidUrl);
