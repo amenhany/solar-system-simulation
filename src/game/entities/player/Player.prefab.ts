@@ -11,6 +11,7 @@ import { PlayerSounds } from './Player.sounds';
 import ascendUrl from '@game/assets/audio/ascend.wav?url';
 import descendUrl from '@game/assets/audio/descend.wav?url';
 import swayUrl from '@game/assets/audio/sway.wav?url';
+import { createToonGradient, createToonMaterial } from './Player.material';
 
 type PlayerOptions = {
     position: THREE.Vector3;
@@ -41,6 +42,8 @@ export async function createPlayer(
 
     playerObj.position.sub(MODEL_CENTER);
 
+    const toonGradient = createToonGradient();
+
     let haloMesh = null;
     let earringMesh = null;
     playerObj.traverse((child) => {
@@ -52,6 +55,13 @@ export async function createPlayer(
         if (child.name.includes('EQUIPMENT01')) {
             earringMesh = child;
             earringMesh.visible = false;
+        }
+
+        if (
+            child instanceof THREE.Mesh &&
+            child.material instanceof THREE.MeshStandardMaterial
+        ) {
+            child.material = createToonMaterial(child.material, toonGradient);
         }
     });
 
