@@ -43,6 +43,12 @@ export function createSun(
         0,
         0,
     );
+
+    light.castShadow = true;
+    light.shadow.camera.near = 800;
+    light.shadow.camera.far = 30000;
+    light.shadow.mapSize.set(2048, 2048);
+
     mesh.add(light);
 
     return world.spawn(options.name, body, mesh);

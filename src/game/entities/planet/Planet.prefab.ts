@@ -38,5 +38,7 @@ export function createPlanet(
     const mesh =
         options.mesh ?? new THREE.Mesh(createSphere(options.radius), options.material);
 
+    mesh.castShadow = true;
+
     return world.spawn(options.name, body, mesh, ...components);
 }
