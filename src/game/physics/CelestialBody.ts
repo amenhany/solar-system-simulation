@@ -6,6 +6,7 @@ export class CelestialBody extends Rigidbody {
     radius: number;
     surfaceGravity: number;
     spinSpeed: number; // rad/s
+    flightHeight: number;
 
     constructor(
         radius: number,
@@ -14,6 +15,7 @@ export class CelestialBody extends Rigidbody {
         initialPosition: Vector3,
         initialVelocity: Vector3,
         initialOrientation: Quaternion,
+        flightHeight = 0,
     ) {
         super(
             (surfaceGravity * radius * radius) / Universe.G,
@@ -25,5 +27,6 @@ export class CelestialBody extends Rigidbody {
         this.radius = radius;
         this.surfaceGravity = surfaceGravity;
         this.spinSpeed = spinSpeed;
+        this.flightHeight = flightHeight;
     }
 }
