@@ -11,6 +11,7 @@ import { Scheduler } from '../loop/Scheduler';
 import { Keyboard } from '@engine/input/Keyboard';
 import { AssetStore } from '../assets/AssetStore';
 import { AnimationSystem } from '../animation/AnimationSystem';
+import { AudioManager } from '../audio/AudioManager';
 
 export function createAppContainer(rootElement: HTMLElement): Container {
     const container = new Container();
@@ -29,6 +30,7 @@ export function createAppContainer(rootElement: HTMLElement): Container {
     container.bind<AnimationSystem>(AnimationSystem).toSelf().inSingletonScope();
     container.bind<System>(TYPES.System).toService(AnimationSystem);
     container.bind<Keyboard>(Keyboard).toSelf().inSingletonScope();
+    container.bind<AudioManager>(AudioManager).toSelf().inSingletonScope();
 
     container.bind<CameraRig>(TYPES.OrbitCameraRig).to(OrbitCameraRig).inTransientScope();
     container.bind<AssetStore>(AssetStore).toSelf().inTransientScope();

@@ -15,6 +15,9 @@ import { EarthEffectsSystem } from '../entities/planet/earth/Earth.effects';
 import { loadSkybox } from '../environment/skybox';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { AtmospherePass } from '../entities/planet/atmosphere/AtmospherePass';
+import { Soundtrack, SoundtrackSystem } from '../audio/Soundtrack';
+import idleTrackUrl from '@game/assets/audio/Idle.ogg?url';
+import sunTrackUrl from '@game/assets/audio/Travelers.ogg?url';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -26,6 +29,7 @@ export class SolarSystemScene extends BaseScene {
         @inject(AnimationSystem) animation: AnimationSystem,
         @inject(FollowCameraRig) public readonly defaultCameraRig: FollowCameraRig,
         @inject(EarthEffectsSystem) earthEffectsSystem: EarthEffectsSystem,
+        @inject(SoundtrackSystem) soundtrackSystem: SoundtrackSystem,
     ) {
         super(
             celestial,
@@ -34,6 +38,7 @@ export class SolarSystemScene extends BaseScene {
             animation,
             defaultCameraRig,
             earthEffectsSystem,
+            soundtrackSystem,
         );
     }
 
@@ -44,11 +49,12 @@ export class SolarSystemScene extends BaseScene {
             scale: 0.1,
         });
 
+        const sunRadius = 1500;
         const sun = createSun(this.world, {
             name: 'sun',
             color: 0xffaa44,
             brightness: 12,
-            radius: 1500,
+            radius: sunRadius,
             spinSpeed: 0,
             surfaceGravity: 50,
             position: new THREE.Vector3(0, 0, 0),
@@ -99,6 +105,16 @@ export class SolarSystemScene extends BaseScene {
 
         this.scene.add(new THREE.AmbientLight(0xffffff, 0.2));
         this.scene.background = await loadSkybox(this.assets);
+
+        // last, so the music does not start before the scene is ready
+        const [idleTrack, sunTrack] = await Promise.all([
+            this.assets.loadAudio(idleTrackUrl),
+            this.assets.loadAudio(sunTrackUrl),
+        ]);
+        this.world.spawn(
+            'soundtrack',
+            new Soundtrack(idleTrack, sunTrack, sun.get(THREE.Object3D)!, sunRadius),
+        );
     }
 
     public dispose(): void {
