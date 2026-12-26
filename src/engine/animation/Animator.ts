@@ -31,6 +31,8 @@ export class Animator<ClipName extends string, State> {
                 action.clampWhenFinished = true;
             }
 
+            if (graph.states[name].speed) action.timeScale = graph.states[name].speed;
+
             this.actions.set(name, action);
         }
 

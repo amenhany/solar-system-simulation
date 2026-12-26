@@ -47,14 +47,22 @@ export class PlayerController implements System, EntityListener {
 
         const lookVector = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
         const sideVector = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+        const upVector = new Vector3(0, 1, 0).applyQuaternion(
+            this.player.body.orientation,
+        );
 
         const forwardInput = this.input.axis('moveBackward', 'moveForward');
         const sidewaysInput = this.input.axis('moveLeft', 'moveRight');
+        const verticalInput = this.input.axis('moveDown', 'moveUp');
+
+        const isDashing = this.input.isHeld('sprint');
 
         const targetDirection = lookVector
             .multiplyScalar(forwardInput)
             .add(sideVector.multiplyScalar(sidewaysInput))
             .normalize();
+
+        this.player.state.vertical = verticalInput;
 
         // temporarily till we add different animations for sideways
         if (Math.abs(forwardInput) + Math.abs(sidewaysInput) === 0) {
@@ -87,10 +95,11 @@ export class PlayerController implements System, EntityListener {
                 fall.multiplyScalar(dt * this.player.state.fallDamping),
             );
         }
+        this.player.state.dashing = isDashing && this.player.state.flying;
 
-        const speed = this.input.isHeld('sprint')
-            ? this.player.state.sprintSpeed
-            : this.player.state.speed;
+        targetDirection.add(upVector.multiplyScalar(verticalInput)).normalize();
+
+        const speed = isDashing ? this.player.state.sprintSpeed : this.player.state.speed;
         targetDirection.multiplyScalar(speed);
 
         // the new fly vector is lerped towards the player's target direction and speed
