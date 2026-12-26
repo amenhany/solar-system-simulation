@@ -18,6 +18,7 @@ import { AtmospherePass } from '../entities/planet/atmosphere/AtmospherePass';
 import { Soundtrack, SoundtrackSystem } from '../audio/Soundtrack';
 import idleTrackUrl from '@game/assets/audio/Idle.ogg?url';
 import sunTrackUrl from '@game/assets/audio/Travelers.ogg?url';
+import { createAsteroid } from '../entities/planet/Asteroid.prefab';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -84,6 +85,14 @@ export class SolarSystemScene extends BaseScene {
             spinSpeed: 0.0196,
             position: new THREE.Vector3(-23549, 0, 0),
             velocity: new THREE.Vector3(0, 0, 51.4),
+        });
+
+        await createAsteroid(this.world, this.assets, {
+        radius: 50,
+        surfaceGravity: 1,
+        spinSpeed: 0.3,
+        position: new THREE.Vector3(-24994, 0, 0),
+        velocity: new THREE.Vector3(0, 0, 95.5), // Earth's 70.23 + about 25.3 orbital speed
         });
 
         const earthPosition = earth.get(THREE.Object3D)!.position;
