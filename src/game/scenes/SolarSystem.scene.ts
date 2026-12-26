@@ -90,7 +90,7 @@ export class SolarSystemScene extends BaseScene {
             velocity: new THREE.Vector3(0, 0, 51.4),
         });
 
-        await createAsteroid(this.world, this.assets, {
+        await createAsteroid(this.world, {
         radius: 50,
         surfaceGravity: 1,
         spinSpeed: 0.3,
