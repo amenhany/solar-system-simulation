@@ -19,6 +19,7 @@ import { Soundtrack, SoundtrackSystem } from '../audio/Soundtrack';
 import idleTrackUrl from '@game/assets/audio/Idle.ogg?url';
 import sunTrackUrl from '@game/assets/audio/Travelers.ogg?url';
 import { createAsteroid } from '../entities/planet/Asteroid.prefab';
+import { PlayerSoundSystem } from '../entities/player/Player.sounds';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -31,6 +32,7 @@ export class SolarSystemScene extends BaseScene {
         @inject(FollowCameraRig) public readonly defaultCameraRig: FollowCameraRig,
         @inject(EarthEffectsSystem) earthEffectsSystem: EarthEffectsSystem,
         @inject(SoundtrackSystem) soundtrackSystem: SoundtrackSystem,
+        @inject(PlayerSoundSystem) playerSounds: PlayerSoundSystem,
     ) {
         super(
             celestial,
@@ -40,6 +42,7 @@ export class SolarSystemScene extends BaseScene {
             defaultCameraRig,
             earthEffectsSystem,
             soundtrackSystem,
+            playerSounds,
         );
     }
 

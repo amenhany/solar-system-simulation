@@ -6,6 +6,7 @@ export type AnimationClipEdge<ClipName, ObjectState> = {
 
 type Node<ClipName, ObjectState> = {
     clip?: ClipName; // for shared clips
+    speed?: number;
     loop: boolean;
     next: AnimationClipEdge<ClipName, ObjectState>[];
 };

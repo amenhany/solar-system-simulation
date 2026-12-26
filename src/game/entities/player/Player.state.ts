@@ -1,7 +1,12 @@
 import { Vector3 } from 'three';
 
 export class PlayerState {
+    // animation params
     public flying = false;
+    public vertical = 0;
+    public dashing = false;
+
+    // movement params
     public speed = 200;
     public sprintSpeed = 1000;
     public turnSpeed = 8;

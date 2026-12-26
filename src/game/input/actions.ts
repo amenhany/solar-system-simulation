@@ -4,6 +4,8 @@ export const inputActions = {
     moveLeft: 'KeyA',
     moveRight: 'KeyD',
     sprint: 'ShiftLeft',
+    moveUp: 'Space',
+    moveDown: 'KeyC',
 };
 
 export type Action = keyof typeof inputActions;
