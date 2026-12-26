@@ -6,11 +6,18 @@ import { inject, injectable } from 'inversify';
 import * as THREE from 'three';
 import { PlayerState } from '../entities/player/Player.state';
 import type { EntityListener } from '@/engine/world/World';
+import { Surroundings } from '../entities/player/Player.surroundings';
+
+type Player = {
+    object: THREE.Object3D;
+    state: PlayerState;
+    surroundings: Surroundings;
+};
 
 @injectable()
 export class FollowCameraRig implements CameraRig, EntityListener {
     private readonly cleanupMethods: (() => void)[] = [];
-    private player: THREE.Object3D | null = null;
+    private player: Player | null = null;
 
     public readonly camera: THREE.PerspectiveCamera;
     public readonly offset = new THREE.Vector3(0, 0.4, 4);
@@ -25,11 +32,6 @@ export class FollowCameraRig implements CameraRig, EntityListener {
 
     private mouseMovementX = 0;
     private mouseMovementY = 0;
-
-    private yaw = 0;
-    private pitch = 0;
-    private targetYaw = 0;
-    private targetPitch = 0;
 
     constructor(
         @inject(TYPES.ContainerElement) container: HTMLElement,
@@ -101,39 +103,45 @@ export class FollowCameraRig implements CameraRig, EntityListener {
             this.camera.updateProjectionMatrix();
         }
         // the player would fill the zoomed view
-        if (this.player) this.player.visible = !this._zoomed;
+        if (this.player) this.player.object.visible = !this._zoomed;
 
         // mouse, slowed down while zoomed so aiming stays precise
         const sensitivity = this.sensitivity * (this.camera.fov / this.fov);
 
-        this.targetYaw -= this.mouseMovementX * sensitivity;
-        this.targetPitch -= this.mouseMovementY * sensitivity;
-
-        this.mouseMovementX = 0;
-        this.mouseMovementY = 0;
-
-        // so camera cannot go upside down from constant up/down turning
-        this.targetPitch = THREE.MathUtils.clamp(
-            this.targetPitch,
-            -this.maxPitch,
-            this.maxPitch,
-        );
-
-        // damp multiplies exponent interpolation function by dt, not needed by lerp in fixed update
-        this.pitch = THREE.MathUtils.damp(this.pitch, this.targetPitch, this.damping, dt);
-        this.yaw = THREE.MathUtils.damp(this.yaw, this.targetYaw, this.damping, dt);
-
-        // YXZ so camera sideways stays horizontal
-        this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+        const share = 1 - Math.exp(-this.damping * dt);
+        const moveX = this.mouseMovementX * share;
+        const moveY = this.mouseMovementY * share;
+        this.mouseMovementX -= moveX;
+        this.mouseMovementY -= moveY;
 
         // follow player
         if (!this.player) return;
+        this.turnView(this.player, moveX * sensitivity, moveY * sensitivity);
+        this.camera.quaternion.copy(this.player.state.view);
+
         const cameraVector = this.offset
             .clone()
             .applyQuaternion(this.camera.quaternion)
-            .add(this.player.position);
+            .add(this.player.object.position);
 
         this.camera.position.copy(cameraVector);
+    }
+
+    private turnView({ state, surroundings }: Player, x: number, y: number): void {
+        const { view } = state;
+        const up = surroundings.up.clone().applyQuaternion(view.clone().invert());
+
+        const pitch = Math.asin(THREE.MathUtils.clamp(-up.z, -1, 1));
+        const limit = Math.max(this.maxPitch, Math.abs(pitch));
+        const newPitch = THREE.MathUtils.clamp(pitch - y, -limit, limit);
+
+        const sideAxis = new THREE.Vector3(0, Math.hypot(up.x, up.y), up.z);
+        const pitchAxis = new THREE.Vector3(1, 0, 0);
+        const turn = new THREE.Quaternion();
+
+        view.multiply(turn.setFromAxisAngle(sideAxis, -x));
+        view.multiply(turn.setFromAxisAngle(pitchAxis, newPitch - pitch));
+        view.normalize();
     }
 
     public resize(width: number, height: number): void {
@@ -148,15 +156,16 @@ export class FollowCameraRig implements CameraRig, EntityListener {
     }
 
     onSpawn(entity: Entity): void {
-        if (!entity.get(PlayerState)) return;
+        const state = entity.get(PlayerState);
+        const surroundings = entity.get(Surroundings);
+        const object = entity.get(THREE.Object3D);
+        if (!state || !surroundings || !object) return;
 
-        const obj = entity.get(THREE.Object3D);
-        if (!obj) return;
-
-        this.player = obj;
+        const player = { object, state, surroundings };
+        this.player = player;
 
         entity.onDestroy(() => {
-            if (this.player === obj) this.player = null; // different player spawning takes precendence
+            if (this.player === player) this.player = null;
         });
     }
 }

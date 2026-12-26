@@ -20,6 +20,7 @@ import idleTrackUrl from '@game/assets/audio/Idle.ogg?url';
 import sunTrackUrl from '@game/assets/audio/Travelers.ogg?url';
 import { createAsteroid } from '../entities/planet/Asteroid.prefab';
 import { PlayerSoundSystem } from '../entities/player/Player.sounds';
+import { SurroundingsSystem } from '../entities/player/Player.surroundings';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -33,6 +34,7 @@ export class SolarSystemScene extends BaseScene {
         @inject(EarthEffectsSystem) earthEffectsSystem: EarthEffectsSystem,
         @inject(SoundtrackSystem) soundtrackSystem: SoundtrackSystem,
         @inject(PlayerSoundSystem) playerSounds: PlayerSoundSystem,
+        @inject(SurroundingsSystem) surroundingsSystem: SurroundingsSystem,
     ) {
         super(
             celestial,
@@ -43,13 +45,14 @@ export class SolarSystemScene extends BaseScene {
             earthEffectsSystem,
             soundtrackSystem,
             playerSounds,
+            surroundingsSystem,
         );
     }
 
     public async init(): Promise<void> {
         await createPlayer(this.assets, this.world, {
-            position: new THREE.Vector3(-24494, 0, 300),
-            velocity: new THREE.Vector3(32.66, 0, 70.23),
+            position: new THREE.Vector3(-24494, 230, 0),
+            velocity: new THREE.Vector3(0, 0, 70.23),
             scale: 0.1,
         });
 
@@ -72,6 +75,7 @@ export class SolarSystemScene extends BaseScene {
         const sunPosition = sun.get(THREE.Object3D)!.position; // we get it here to track its updating position
 
         const earthRadius = 200;
+        const earthFlightHeight = 64.4;
         const earth = await createEarth(this.assets, this.world, {
             radius: earthRadius,
             surfaceGravity: 8,
@@ -80,6 +84,7 @@ export class SolarSystemScene extends BaseScene {
             velocity: new THREE.Vector3(0, 0, 70.23),
             sunPosition,
             cloudSpeed: 0.005,
+            flightHeight: earthFlightHeight,
         });
 
         await createMoon(this.assets, this.world, {
@@ -88,7 +93,9 @@ export class SolarSystemScene extends BaseScene {
             spinSpeed: 0.0196,
             position: new THREE.Vector3(-23549, 0, 0),
             velocity: new THREE.Vector3(0, 0, 51.4),
+            flightHeight: 60,
         });
+        // Full moon: position: new THREE.Vector3(-25439, 0, 0), velocity: new THREE.Vector3(0, 0, 89.06),
 
         await createAsteroid(this.world, {
         radius: 50,
@@ -99,9 +106,8 @@ export class SolarSystemScene extends BaseScene {
         });
 
         const earthPosition = earth.get(THREE.Object3D)!.position;
-        const atmosphereFactor = 1.322;
         const atmosphere = new AtmospherePass(earthPosition, earthRadius, sunPosition, {
-            atmosphereRadius: earthRadius * atmosphereFactor,
+            atmosphereRadius: earthRadius + earthFlightHeight,
             scatteringStrength: 21.23,
             wavelengths: new THREE.Vector3(700, 530, 460),
             densityFalloff: 4.3,

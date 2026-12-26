@@ -14,6 +14,7 @@ import { FollowCameraRig } from '../camera/FollowCameraRig';
 import { EarthEffectsSystem } from '../entities/planet/earth/Earth.effects';
 import { SoundtrackSystem } from '../audio/Soundtrack';
 import { PlayerSoundSystem } from '../entities/player/Player.sounds';
+import { SurroundingsSystem } from '../entities/player/Player.surroundings';
 
 export function bindGame(container: Container) {
     container.bind<PlayerController>(PlayerController).toSelf().inSingletonScope();
@@ -26,6 +27,8 @@ export function bindGame(container: Container) {
     container.bind<System>(ENGINE_TYPES.System).toService(SoundtrackSystem);
     container.bind<PlayerSoundSystem>(PlayerSoundSystem).toSelf().inSingletonScope();
     container.bind<System>(ENGINE_TYPES.System).toService(PlayerSoundSystem);
+    container.bind<SurroundingsSystem>(SurroundingsSystem).toSelf().inSingletonScope();
+    container.bind<System>(ENGINE_TYPES.System).toService(SurroundingsSystem);
     container
         .bind<InputActions<Action>>(InputActions)
         .toDynamicValue((ctx) => new InputActions(ctx.get(Keyboard), inputActions))

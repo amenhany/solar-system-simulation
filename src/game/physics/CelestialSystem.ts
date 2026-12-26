@@ -10,7 +10,7 @@ import { CelestialBody } from './CelestialBody';
 @injectable()
 export class CelestialSystem implements System, EntityListener {
     public readonly phase = Phase.Fixed;
-    private readonly sources = new Set<Rigidbody>();
+    private readonly sources = new Set<CelestialBody>();
     private readonly _bodies = new Set<Rigidbody>();
 
     private accOut = new Vector3();
@@ -22,7 +22,7 @@ export class CelestialSystem implements System, EntityListener {
         entity.onDestroy(() => this._bodies.delete(body));
     }
 
-    addSource(entity: Entity, body: Rigidbody): void {
+    addSource(entity: Entity, body: CelestialBody): void {
         this._bodies.add(body);
         this.sources.add(body);
 
@@ -48,14 +48,14 @@ export class CelestialSystem implements System, EntityListener {
         for (const b of this._bodies) b.position.addScaledVector(b.velocity, dt);
 
         for (const b of this.sources) {
-            this.spin.setFromAxisAngle(this.UP, (b as CelestialBody).spinSpeed * dt);
+            this.spin.setFromAxisAngle(this.UP, b.spinSpeed * dt);
             b.orientation.multiply(this.spin).normalize();
         }
     }
 }
 
 function accelerationAt(
-    bodies: ReadonlySet<Rigidbody>,
+    bodies: ReadonlySet<CelestialBody>,
     point: Vector3,
     out: Vector3,
     ignore?: Rigidbody,
@@ -72,7 +72,9 @@ function accelerationAt(
         const dz = b.position.z - point.z;
 
         const sq = dx * dx + dy * dy + dz * dz;
-        if ((b as CelestialBody).radius * (b as CelestialBody).radius > sq) continue;
+
+        const noPullRadius = b.radius + b.flightHeight;
+        if (noPullRadius * noPullRadius > sq) continue;
 
         const inv = 1 / (sq * Math.sqrt(sq));
         const f = Universe.G * b.mass * inv;

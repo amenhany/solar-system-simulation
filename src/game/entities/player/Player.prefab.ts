@@ -11,6 +11,7 @@ import { PlayerSounds } from './Player.sounds';
 import ascendUrl from '@game/assets/audio/ascend.wav?url';
 import descendUrl from '@game/assets/audio/descend.wav?url';
 import swayUrl from '@game/assets/audio/sway.wav?url';
+import { Surroundings } from './Player.surroundings';
 import { createToonGradient, createToonMaterial } from './Player.material';
 
 type PlayerOptions = {
@@ -89,5 +90,13 @@ export async function createPlayer(
     );
 
     const sounds = new PlayerSounds(ascend, descend, sway);
-    return world.spawn('player', root, playerState, rigidbody, animator, sounds);
+    return world.spawn(
+        'player',
+        root,
+        playerState,
+        rigidbody,
+        animator,
+        sounds,
+        new Surroundings(),
+    );
 }
