@@ -7,8 +7,6 @@ import { PlayerState } from './Player.state';
 import { Matrix4, Vector3 } from 'three';
 import { InputActions } from '@engine/input/InputActions';
 import type { Action } from '@game/input/actions';
-import { TYPES } from '@/engine/di/Symbols';
-import type { SceneManager } from '@/engine/scene/SceneManager';
 import { Surroundings } from './Player.surroundings';
 
 type Player = {
@@ -22,10 +20,7 @@ export class PlayerController implements System, EntityListener {
     phase = Phase.Fixed;
     private player: Player | null = null;
 
-    constructor(
-        @inject(InputActions) private readonly input: InputActions<Action>,
-        @inject(TYPES.SceneManager) private readonly scenes: SceneManager,
-    ) {}
+    constructor(@inject(InputActions) private readonly input: InputActions<Action>) {}
 
     onSpawn(entity: Entity): void {
         const state = entity.get(PlayerState);
@@ -46,12 +41,15 @@ export class PlayerController implements System, EntityListener {
     }
 
     update({ dt }: FrameContext): void {
-        const camera = this.scenes.cameraRig?.camera;
-        if (!camera) return;
         if (!this.player) return;
 
-        const lookVector = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-        const sideVector = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+        const { view } = this.player.state;
+        const { turn } = this.player.surroundings;
+        view.premultiply(turn);
+        this.player.body.orientation.premultiply(turn);
+
+        const lookVector = new Vector3(0, 0, -1).applyQuaternion(view);
+        const sideVector = new Vector3(1, 0, 0).applyQuaternion(view);
         const upVector = new Vector3(0, 1, 0).applyQuaternion(
             this.player.body.orientation,
         );
@@ -81,7 +79,7 @@ export class PlayerController implements System, EntityListener {
                     new Matrix4().lookAt(
                         targetDirection,
                         new Vector3(),
-                        new Vector3(0, 1, 0),
+                        new Vector3(0, 1, 0).applyQuaternion(view),
                     ),
                 );
 

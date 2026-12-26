@@ -4,7 +4,7 @@ import type { Entity } from '@/engine/world/Entity';
 import type { EntityListener } from '@/engine/world/World';
 import { CelestialBody } from '@/game/physics/CelestialBody';
 import { injectable } from 'inversify';
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, Quaternion, Vector3 } from 'three';
 
 const EASE_SPEED = 2;
 
@@ -12,6 +12,7 @@ export class Surroundings {
     public planet: CelestialBody | null = null;
     public strength = 0;
     public readonly up = new Vector3(0, 1, 0);
+    public readonly turn = new Quaternion();
 }
 
 type Player = {
@@ -51,7 +52,20 @@ export class SurroundingsSystem implements System, EntityListener {
         const { body, surroundings } = this.player;
 
         const planet = this.findPlanet(body.position);
-        if (planet) surroundings.up.copy(body.position).sub(planet.position).normalize();
+        surroundings.turn.identity();
+        if (planet) {
+            const up = body.position.clone().sub(planet.position).normalize();
+
+            if (planet === surroundings.planet) {
+                const spin = new Quaternion().setFromAxisAngle(
+                    planet.spinAxis,
+                    planet.spinSpeed * dt,
+                );
+                const oldUp = surroundings.up.clone().applyQuaternion(spin);
+                surroundings.turn.setFromUnitVectors(oldUp, up).multiply(spin);
+            }
+            surroundings.up.copy(up);
+        }
 
         surroundings.planet = planet;
         surroundings.strength = MathUtils.damp(

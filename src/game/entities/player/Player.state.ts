@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 
 export class PlayerState {
     // animation params
@@ -13,4 +13,5 @@ export class PlayerState {
     public friction = 8; // lol
     public fallDamping = 0; // 5
     public flyVector = new Vector3();
+    public readonly view = new Quaternion();
 }

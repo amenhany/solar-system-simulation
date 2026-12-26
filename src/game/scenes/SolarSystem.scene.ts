@@ -93,7 +93,7 @@ export class SolarSystemScene extends BaseScene {
             spinSpeed: 0.0196,
             position: new THREE.Vector3(-23549, 0, 0),
             velocity: new THREE.Vector3(0, 0, 51.4),
-            flightHeight: 30,
+            flightHeight: 60,
         });
         // Full moon: position: new THREE.Vector3(-25439, 0, 0), velocity: new THREE.Vector3(0, 0, 89.06),
 
