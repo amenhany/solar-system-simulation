@@ -63,6 +63,8 @@ export async function createPlayer(
         ) {
             child.material = createToonMaterial(child.material, toonGradient);
         }
+
+        child.receiveShadow = true;
     });
 
     playerObj.updateMatrixWorld(true);

@@ -44,6 +44,8 @@ export class RendererService implements ResizeListener {
             },
         );
 
+        this.instance.shadowMap.enabled = true;
+
         this.composer = new EffectComposer(this.instance, target);
         this.composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
