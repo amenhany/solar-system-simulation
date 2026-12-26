@@ -8,6 +8,7 @@ import type { GameLoop } from '@engine/loop/GameLoop';
 import { TYPES } from '@game/di/Symbols';
 import { bindGame } from './game/di/bindGame';
 import { Keyboard } from '@engine/input/Keyboard';
+import { AudioManager } from '@engine/audio/AudioManager';
 
 function main() {
     const appRoot = document.getElementById('app')!;
@@ -20,6 +21,7 @@ function main() {
     const keyboard = container.get<Keyboard>(Keyboard);
 
     keyboard.attach();
+    container.get<AudioManager>(AudioManager).attach();
 
     // must not be unbound like passing (sceneManager.start)
     sceneManager.setScene(gameplayScene).then(() => gameLoop.start());
