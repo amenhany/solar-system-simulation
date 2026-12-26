@@ -13,7 +13,7 @@ export interface PlayOptions {
 export class AudioManager {
     private readonly listener = new THREE.AudioListener();
     private readonly buses: Record<AudioBus, GainNode> = {
-        music: this.createBus(),
+        music: this.createBus(0.1),
         sfx: this.createBus(),
     };
 
@@ -63,8 +63,9 @@ export class AudioManager {
         gain.setTargetAtTime(volume, now, seconds / 5);
     }
 
-    private createBus(): GainNode {
+    private createBus(volume = 1): GainNode {
         const bus = this.listener.context.createGain();
+        bus.gain.value = volume;
         bus.connect(this.listener.getInput());
         return bus;
     }

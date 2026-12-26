@@ -7,6 +7,10 @@ import * as THREE from 'three';
 import { playerAnimations } from './Player.animations';
 import { Rigidbody } from '@/engine/physics/Rigidbody';
 import { PlayerState } from './Player.state';
+import { PlayerSounds } from './Player.sounds';
+import ascendUrl from '@game/assets/audio/ascend.wav?url';
+import descendUrl from '@game/assets/audio/descend.wav?url';
+import swayUrl from '@game/assets/audio/sway.wav?url';
 
 type PlayerOptions = {
     position: THREE.Vector3;
@@ -26,7 +30,13 @@ export async function createPlayer(
     world: World,
     options: PlayerOptions,
 ): Promise<Entity> {
-    const playerModel = await assets.loadModel(playerUrl);
+    const [playerModel, ascend, descend, sway] = await Promise.all([
+        assets.loadModel(playerUrl),
+        assets.loadAudio(ascendUrl),
+        assets.loadAudio(descendUrl),
+        assets.loadAudio(swayUrl),
+    ]);
+
     const playerObj = assets.instantiate(playerModel);
 
     playerObj.position.sub(MODEL_CENTER);
@@ -66,5 +76,6 @@ export async function createPlayer(
         playerModel.animations,
     );
 
-    return world.spawn('player', root, playerState, rigidbody, animator);
+    const sounds = new PlayerSounds(ascend, descend, sway);
+    return world.spawn('player', root, playerState, rigidbody, animator, sounds);
 }
