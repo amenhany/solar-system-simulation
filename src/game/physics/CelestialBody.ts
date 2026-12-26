@@ -29,4 +29,13 @@ export class CelestialBody extends Rigidbody {
         this.spinSpeed = spinSpeed;
         this.flightHeight = flightHeight;
     }
+
+    velocityAt(point: Vector3): Vector3 {
+        const spinAxis = new Vector3(0, 1, 0).applyQuaternion(this.orientation);
+        const fromCenter = point.clone().sub(this.position);
+        return spinAxis
+            .multiplyScalar(this.spinSpeed)
+            .cross(fromCenter)
+            .add(this.velocity);
+    }
 }

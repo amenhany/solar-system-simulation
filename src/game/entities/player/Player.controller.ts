@@ -9,10 +9,12 @@ import { InputActions } from '@engine/input/InputActions';
 import type { Action } from '@game/input/actions';
 import { TYPES } from '@/engine/di/Symbols';
 import type { SceneManager } from '@/engine/scene/SceneManager';
+import { Surroundings } from './Player.surroundings';
 
 type Player = {
     body: Rigidbody;
     state: PlayerState;
+    surroundings: Surroundings;
 };
 
 @injectable()
@@ -32,7 +34,10 @@ export class PlayerController implements System, EntityListener {
         const body = entity.get(Rigidbody);
         if (!body) return;
 
-        const player = { body, state };
+        const surroundings = entity.get(Surroundings);
+        if (!surroundings) return;
+
+        const player = { body, state, surroundings };
         this.player = player;
 
         entity.onDestroy(() => {
@@ -88,12 +93,14 @@ export class PlayerController implements System, EntityListener {
             // fade out the old gravity pull from the outdated position when user input
             // so basically if player inputs small amount then still close to original position = same pull
             // but if player moves far (long input) then the old pull fades out
-            const fall = this.player.body.velocity
-                .clone()
-                .sub(this.player.state.flyVector);
-            this.player.body.velocity.sub(
-                fall.multiplyScalar(dt * this.player.state.fallDamping),
-            );
+            if (this.player.state.fallDamping) {
+                const fall = this.player.body.velocity
+                    .clone()
+                    .sub(this.player.state.flyVector);
+                this.player.body.velocity.sub(
+                    fall.multiplyScalar(dt * this.player.state.fallDamping),
+                );
+            }
         }
         this.player.state.dashing = isDashing && this.player.state.flying;
 
@@ -102,15 +109,25 @@ export class PlayerController implements System, EntityListener {
         const speed = isDashing ? this.player.state.sprintSpeed : this.player.state.speed;
         targetDirection.multiplyScalar(speed);
 
+        // move the player along with the planet
+        this.player.body.velocity.sub(this.player.state.flyVector);
+        if (this.player.surroundings.planet)
+            this.player.body.velocity.lerp(
+                this.player.surroundings.planet.velocityAt(this.player.body.position),
+                this.player.surroundings.strength,
+            );
+
         // the new fly vector is lerped towards the player's target direction and speed
-        const before = this.player.state.flyVector.clone();
+        // const before = this.player.state.flyVector.clone();
         this.player.state.flyVector.lerp(
             targetDirection,
             dt * this.player.state.friction,
         );
 
+        this.player.body.velocity.add(this.player.state.flyVector);
+
         // moves velocity in the direction the player wants which is the difference between the new and old fly vector
         // because the old fly is already in velocity (prevent accumulation)
-        this.player.body.velocity.add(this.player.state.flyVector.clone().sub(before));
+        // this.player.body.velocity.add(this.player.state.flyVector.clone().sub(before));
     }
 }

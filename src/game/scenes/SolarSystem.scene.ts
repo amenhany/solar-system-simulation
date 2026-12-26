@@ -20,6 +20,7 @@ import idleTrackUrl from '@game/assets/audio/Idle.ogg?url';
 import sunTrackUrl from '@game/assets/audio/Travelers.ogg?url';
 import { createAsteroid } from '../entities/planet/Asteroid.prefab';
 import { PlayerSoundSystem } from '../entities/player/Player.sounds';
+import { SurroundingsSystem } from '../entities/player/Player.surroundings';
 
 @injectable()
 export class SolarSystemScene extends BaseScene {
@@ -33,6 +34,7 @@ export class SolarSystemScene extends BaseScene {
         @inject(EarthEffectsSystem) earthEffectsSystem: EarthEffectsSystem,
         @inject(SoundtrackSystem) soundtrackSystem: SoundtrackSystem,
         @inject(PlayerSoundSystem) playerSounds: PlayerSoundSystem,
+        @inject(SurroundingsSystem) surroundingsSystem: SurroundingsSystem,
     ) {
         super(
             celestial,
@@ -43,6 +45,7 @@ export class SolarSystemScene extends BaseScene {
             earthEffectsSystem,
             soundtrackSystem,
             playerSounds,
+            surroundingsSystem,
         );
     }
 
